@@ -2,7 +2,7 @@
   "id": "CustomBalance",
   "name": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "author": "Xia",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "All-in-one in-place revert collection for Slay the Spire 2, covering Beautiful Bracelet, Signet Ring, Regalite, Brilliant Scarf, Meat Cleaver, Null, Synchronize (3 selectable versions) and 3 Fool rare attacks. Runs standalone or as a seamless extra tab inside Custom Card Balance's shared settings panel. Every revert is independently toggleable.",
   "has_dll": true,
   "has_pck": false,

@@ -79,12 +79,11 @@ def make_preview():
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((20, 20, w - 20, h - 20), radius=22, outline=GOLD, width=3)
     d.text((60, 66), "一处设置，自由调整全部回调", font=font(FONT_ZH, 36), fill=GOLD, anchor="lm")
-    d.text((60, 112), "Standalone  |  Custom Card Balance Companion  |  F1 / F2 / F3",
+    d.text((60, 112), "Standalone  |  Custom Card Balance Companion  |  No Hotkeys",
            font=font(FONT_EN, 18), fill=MUTED, anchor="lm")
 
     rounded(d, (60, 156, w - 60, h - 70), (24, 24, 38), (165, 139, 80), radius=20, width=2)
     d.text((100, 196), "平衡调整 · 回调选项", font=font(FONT_ZH, 32), fill=CREAM, anchor="lm")
-    d.text((w - 100, 196), "F2 回调 / F1 卡牌 / F3 进阶", font=font(FONT_ZH_REG, 19), fill=GOLD, anchor="rm")
 
     tabs = [("Custom Card Balance", 100), ("Custom Ascension Balance", 350), ("回调选项", 640)]
     for label, x in tabs:

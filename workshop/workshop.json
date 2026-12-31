@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "1.0.1: Fixed runtime method lookup so all 10 reverts install reliably, fixed embedded tab rendering and F2 conflict with vanilla Feedback screen, and removed runtime code generation for rule 3 compliance.",
+  "changeNote": "1.0.2: Removed all F2/hotkey hooks so the mod sets no shortcuts; Cancel and Save & Exit in the Revert Options tab now close the shared Balance panel and return to the main menu.",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []

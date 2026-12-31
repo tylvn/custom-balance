@@ -135,8 +135,6 @@ public class RevertSettingsPanel : Control
         titleRow.AddThemeConstantOverride("separation", 12);
         column.AddChild(titleRow, false, (Godot.Node.InternalMode)0);
         titleRow.AddChild(Label("平衡调整 · 回调选项", 40, StsColors.cream), false, (Godot.Node.InternalMode)0);
-        titleRow.AddChild(Spacer(), false, (Godot.Node.InternalMode)0);
-        titleRow.AddChild(Label("F2 回调 / F1 卡牌 / F3 进阶", 24, StsColors.gold), false, (Godot.Node.InternalMode)0);
 
         HBoxContainer hintRow = new HBoxContainer();
         column.AddChild(hintRow, false, (Godot.Node.InternalMode)0);

@@ -19,9 +19,9 @@ A single, configurable [b]Slay the Spire 2[/b] mod that merges eight "revert" mo
 
 [b]Seamless Custom Card Balance integration[/b]
 
-When Custom Card Balance is installed, this mod adds a third [b]"回调选项" (Revert Options)[/b] tab inside its shared "平衡调整" panel — the same colors, layout and workflow. F1 = Custom Card Balance, [b]F2 = Revert Options[/b], F3 = Custom Ascension Balance. No separate config window to hunt for.
+When Custom Card Balance is installed, this mod adds a third [b]"回调选项" (Revert Options)[/b] tab inside its shared "平衡调整" panel — the same colors, layout and workflow. Clicking [b]"取消"[/b] or "保存并退出" closes the shared panel and returns to the main menu. No separate config window to hunt for.
 
-When Custom Card Balance is not installed, the identical panel is available standalone from the main menu, the Settings screen, or F2. Multiplayer runs lock editing with a visible notice.
+When Custom Card Balance is not installed, the identical panel is available standalone from the main menu or the Settings screen. This mod [b]does not register any keyboard shortcuts[/b]; vanilla F2 (Feedback) and Custom Card Balance's F1/F3 hotkeys are left untouched. Multiplayer runs lock editing with a visible notice.
 
 [b]Compatibility[/b]
 
@@ -61,9 +61,9 @@ Subscribe via Steam Workshop, or copy [b]CustomBalance.dll[/b] and [b]CustomBala
 
 [b]与「自定义卡牌平衡」无缝衔接[/b]
 
-安装「自定义卡牌平衡」后，本模组会在其共享的「平衡调整」面板中新增第三个[b]「回调选项」[/b]页签，沿用完全一致的配色、布局与操作逻辑。F1 = 卡牌平衡、[b]F2 = 回调选项[/b]、F3 = 升阶平衡，无需寻找独立设置窗口。
+安装「自定义卡牌平衡」后，本模组会在其共享的「平衡调整」面板中新增第三个[b]「回调选项」[/b]页签，沿用完全一致的配色、布局与操作逻辑。点击[b]「取消」[/b]或「保存并退出」会关闭共享面板并退回主菜单，无需寻找独立设置窗口。
 
-未安装「自定义卡牌平衡」时，同一个面板可通过主菜单、设置页或 F2 独立打开。多人对局进行中会锁定设置并给出提示。
+未安装「自定义卡牌平衡」时，同一个面板可通过主菜单或设置页独立打开。本模组[b]不设置任何快捷键[/b]，游戏原版 F2（反馈）与「自定义卡牌平衡」的 F1/F3 快捷键均保持原样。多人对局进行中会锁定设置并给出提示。
 
 [b]兼容性[/b]
 

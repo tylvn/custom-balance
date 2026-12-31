@@ -37,23 +37,6 @@ internal static class StandaloneUiBridge
             postfix: new HarmonyMethod(typeof(StandaloneUiBridge), nameof(SettingsScreenReadyPostfix)));
     }
 
-    public static void ToggleFromHotkey()
-    {
-        if (Panel is not { } panel)
-        {
-            return;
-        }
-        if (panel.Visible)
-        {
-            panel.Close();
-        }
-        else
-        {
-            panel.Open();
-        }
-        panel.GetViewport().SetInputAsHandled();
-    }
-
     private static void MainMenuReadyPostfix(NMainMenu __instance)
     {
         try

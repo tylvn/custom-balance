@@ -201,6 +201,17 @@ internal static class CcbPanelBridge
         {
             _revertTabActive = false;
             ApplyTabVisibility();
+            try
+            {
+                MethodInfo setPanelVisible = _ccbPanelType!.GetMethod("SetPanelVisible",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+                    ?? throw new MissingMethodException("CardBalanceSettingsPanel.SetPanelVisible was not found");
+                setPanelVisible.Invoke(ccbPanel, new object?[] { false, null });
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"[CustomBalance] Could not close CustomCardBalance panel: {ex.GetType().Name}: {ex.Message}", 2);
+            }
         };
         root.AddChild(page, false, (Godot.Node.InternalMode)0);
         if (_ascensionPage != null)

@@ -40,8 +40,9 @@ All ten toggles default to **on**, matching the behavior of subscribing to all e
 
 At startup the mod checks whether `CustomCardBalance` is loaded:
 
-- **Companion mode (Custom Card Balance present):** adds a third **「回调选项」 (Revert Options)** tab inside CCB's shared **「平衡调整」** panel, using the same colors, fonts, layout and workflow. F1 = Custom Card Balance, **F2 = Revert Options**, F3 = Custom Ascension Balance. No extra config window to hunt for.
-- **Standalone mode (CCB absent):** the identical settings panel is opened from the main-menu **「回调选项」** button, the Settings screen row, or **F2**.
+- **Companion mode (Custom Card Balance present):** adds a third **「回调选项」 (Revert Options)** tab inside CCB's shared **「平衡调整」** panel, using the same colors, fonts, layout and workflow. Clicking **「取消」** or **「保存并退出」** closes the shared panel and returns to the main menu. No extra config window to hunt for.
+- **Standalone mode (CCB absent):** the identical settings panel is opened from the main-menu **「回调选项」** button or the Settings screen row.
+- This mod **does not register any keyboard shortcuts**; vanilla F2 (Feedback) and Custom Card Balance's F1/F3 shortcuts remain untouched.
 
 When a multiplayer run is in progress, editing is locked with a visible notice, because `affects_gameplay` is `true`.
 
@@ -132,7 +133,7 @@ src/
   Descriptions.g.cs                 # auto-generated 17-language reverted text
   LocalizationGuard.cs              # toggle-aware LocTable.GetRawText patch
   Reverts/                          # 8 upstream revert implementations
-  UI/                               # shared panel, CCB tab bridge, standalone bridge, F2
+  UI/                               # shared panel, CCB tab bridge, standalone bridge
 tools/
   generate_descriptions.py          # description table generator
   sync_upstream.py                  # upstream drift detection & sync

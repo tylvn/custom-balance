@@ -13,7 +13,7 @@ namespace CustomBalance;
 /// <summary>
 /// Unified in-place revert collection for Slay the Spire 2.
 ///
-/// Runs standalone (own main-menu/settings-screen panel + F2) or as a drop-in companion
+/// Runs standalone (own main-menu/settings-screen panel) or as a drop-in companion
 /// to CustomCardBalance (workshop 3748762011), embedding its revert options as a third
 /// tab inside CCB's shared "平衡调整" panel. All 10 toggles are live and share one
 /// BaseLib-compatible config file.
@@ -67,14 +67,6 @@ public static class ModEntry
         {
             Install("StandaloneUi", () => StandaloneUiBridge.Install(harmony));
         }
-
-        Install("F2Hotkey", () => harmony.Patch(
-            AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.NGame), "_Input"),
-            new HarmonyMethod(typeof(UiDispatcher), nameof(UiDispatcher.Prefix))));
-
-        Install("FeedbackHotkeyGuard", () => harmony.Patch(
-            AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.Screens.FeedbackScreen.NFeedbackScreenOpener), "_Input"),
-            new HarmonyMethod(typeof(FeedbackHotkeyGuard), nameof(FeedbackHotkeyGuard.Prefix))));
 
         int total = active.Count + failed.Count;
         if (failed.Count == 0)
