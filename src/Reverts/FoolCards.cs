@@ -31,8 +31,10 @@ internal static class FoolCards
     internal const decimal MelodicUpgradedDamage = 13m;
     internal const int MelodicUpgradedCost = 0;
 
-    private static readonly decimal[] KnownRepeatDamage = { 13m, 15m, 16m, 20m };
-    private static readonly decimal[] KnownMelodicDamage = { 12m, 13m, 14m };
+    // Known v0.114+/v0.115+ values (18/23 and 16 are double-upgrade artifacts of v1.0.0,
+    // included so any already-corrupted in-memory card self-heals); guards only rewrite these.
+    private static readonly decimal[] KnownRepeatDamage = { 13m, 15m, 16m, 18m, 20m, 23m };
+    private static readonly decimal[] KnownMelodicDamage = { 12m, 13m, 14m, 16m };
 
     private static readonly FieldInfo? MultiplierField = typeof(CalculatedVar)
         .GetField("_multiplierCalc", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -67,7 +69,7 @@ internal static class FoolCards
         harmony.Patch(TypeLookup.RequireGetter(_repeatType, "CanonicalVars"),
             postfix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatCanonicalVarsPostfix)));
         harmony.Patch(TypeLookup.RequireMethod(_repeatType, "OnUpgrade"),
-            postfix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatOnUpgradePostfix)));
+            prefix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatOnUpgradePrefix)));
         harmony.Patch(TypeLookup.RequireMethod(typeof(CardModel), "UpgradeInternal"),
             postfix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatUpgradeInternalPostfix)));
         harmony.Patch(TypeLookup.RequireGetter(typeof(CardModel), "DynamicVars"),
@@ -197,14 +199,21 @@ internal static class FoolCards
         }
     }
 
-    public static void RepeatOnUpgradePostfix(CardModel? __instance)
+    /// <summary>
+    /// Replace RepeatShot.OnUpgrade while the revert is enabled. CardModel.UpgradeInternal
+    /// increments CurrentUpgradeLevel BEFORE calling OnUpgrade, so the DynamicVars getter
+    /// postfix may already have set Damage to the upgraded target. Skipping vanilla's +3
+    /// prevents double-applying the upgrade (13/15 -> 20, not 23).
+    /// </summary>
+    public static bool RepeatOnUpgradePrefix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.RepeatShot) || __instance == null || !IsRepeat(__instance)) return;
+        if (!Config.IsEnabled(RevertIds.RepeatShot) || __instance == null || !IsRepeat(__instance)) return true;
         if (__instance.DynamicVars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
-            KnownRepeatDamage.Contains(var.BaseValue) && var.BaseValue != RepeatUpgradedDamage)
+            KnownRepeatDamage.Contains(var.BaseValue))
         {
-            var.UpgradeValueBy(RepeatUpgradedDamage - var.BaseValue);
+            var.BaseValue = RepeatUpgradedDamage;
         }
+        return false; // skip vanilla +3 damage
     }
 
     public static void RepeatUpgradeInternalPostfix(CardModel? __instance)
@@ -237,20 +246,29 @@ internal static class FoolCards
 
     // ---- Melodic Shot -------------------------------------------------------
 
+    /// <summary>
+    /// Replace MelodicShot.OnUpgrade regardless of the toggle. CardModel.UpgradeInternal
+    /// increments CurrentUpgradeLevel before OnUpgrade, so the DynamicVars getter postfix
+    /// may already have set Damage to the target value. Skipping vanilla's +2 prevents
+    /// double-applying the upgrade (12 -> 16 with revert off, 13 -> 15 with revert on).
+    /// </summary>
     public static bool MelodicOnUpgradePrefix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.MelodicShot) || !IsMelodic(__instance!)) return true;
+        if (__instance == null || !IsMelodic(__instance)) return true;
 
-        if (__instance!.DynamicVars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
-            KnownMelodicDamage.Contains(var.BaseValue) && var.BaseValue != MelodicUpgradedDamage)
+        bool revert = Config.IsEnabled(RevertIds.MelodicShot);
+        decimal expected = revert ? MelodicUpgradedDamage : 14m;
+
+        if (__instance.DynamicVars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
+            KnownMelodicDamage.Contains(var.BaseValue))
         {
-            var.UpgradeValueBy(MelodicUpgradedDamage - var.BaseValue);
+            var.BaseValue = expected;
         }
-        if (__instance.IsMutable)
+        if (revert && __instance.IsMutable)
         {
             __instance.EnergyCost.UpgradeBy(MelodicUpgradedCost - __instance.EnergyCost.GetWithModifiers(CostModifiers.None));
         }
-        return false;
+        return false; // skip vanilla +2 damage / no cost reduction
     }
 
     public static void MelodicUpgradeInternalPostfix(CardModel? __instance)

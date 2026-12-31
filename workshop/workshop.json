@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "1.0.2: Removed all F2/hotkey hooks so the mod sets no shortcuts; Cancel and Save & Exit in the Revert Options tab now close the shared Balance panel and return to the main menu.",
+  "changeNote": "1.0.3: Fixed Meat Cleaver Cook revert (IL Max HP gain, tooltip/Compendium text, runtime verification) and Fool rare attack double-upgrade bugs; Repeat Shot is now 15 (20 upgraded), Melodic Shot 12 (13 upgraded, 0 cost).",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []

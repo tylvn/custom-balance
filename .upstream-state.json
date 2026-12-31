@@ -31,7 +31,7 @@
       "switchBodies": {}
     },
     "meat-cleaver-revert": {
-      "sha": "be069056edd65be9c857ab542f233790362bd537",
+      "sha": "8a69039fd2ab24612546c4ef7df81ecd02786881",
       "constants": {
         "RevertedMaxHp": "9",
         "VanillaMaxHp": "5"
@@ -54,7 +54,7 @@
       }
     },
     "fool-revert": {
-      "sha": "30be5c43f3cef1e3d15eb23e5672ac4643a50b41",
+      "sha": "7bc0e680e257bb7d28ee07abc966cc10794d2a31",
       "constants": {
         "WahBaseDamage": "6",
         "WahExtraDamage": "4",
