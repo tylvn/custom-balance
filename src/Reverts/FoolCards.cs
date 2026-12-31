@@ -25,11 +25,21 @@ internal static class FoolCards
     internal const decimal WahBaseDamage = 6m;
     internal const decimal WahExtraDamage = 4m;
     internal const decimal WahUpgradedExtraDamage = 6m;
+
+    // Repeat Shot: vanilla 13 (+3 -> 16), revert 15 (+5 -> 20).
     internal const decimal RepeatBaseDamage = 15m;
     internal const decimal RepeatUpgradedDamage = 20m;
+    private const decimal VanillaRepeatBaseDamage = 13m;
+    private const decimal VanillaRepeatUpgradeDelta = 3m;
+    private const decimal RepeatUpgradeDelta = 5m;
+
+    // Melodic Shot: vanilla 12 (+2 -> 14, 1 cost), revert 12 (+1 -> 13, 0 cost).
     internal const decimal MelodicBaseDamage = 12m;
     internal const decimal MelodicUpgradedDamage = 13m;
     internal const int MelodicUpgradedCost = 0;
+    private const decimal VanillaMelodicUpgradedDamage = 14m;
+    private const int VanillaMelodicUpgradedCost = 1;
+    private const int MelodicBaseCost = 1;
 
     // Known v0.114+/v0.115+ values (18/23 and 16 are double-upgrade artifacts of v1.0.0,
     // included so any already-corrupted in-memory card self-heals); guards only rewrite these.
@@ -38,9 +48,20 @@ internal static class FoolCards
 
     private static readonly FieldInfo? MultiplierField = typeof(CalculatedVar)
         .GetField("_multiplierCalc", BindingFlags.Instance | BindingFlags.NonPublic);
+    private static readonly FieldInfo? DynamicVarsField = typeof(CardModel)
+        .GetField("_dynamicVars", BindingFlags.Instance | BindingFlags.NonPublic);
 
     private static readonly Func<CardModel, Creature?, decimal> RevertedWahMultiplier = CountWahChoKiCards;
     private static Func<CardModel, Creature?, decimal>? _vanillaWahMultiplier;
+
+    // While vanilla OnUpgrade runs, DynamicVars holds the pre-upgrade base value and vanilla
+    // applies its own delta (which sets WasJustUpgraded for the green preview highlight).
+    // Suppress our getter guard during that window so it cannot wipe the vanilla delta.
+    [ThreadStatic] private static bool _inRepeatOnUpgrade;
+    [ThreadStatic] private static bool _inMelodicOnUpgrade;
+
+    private static bool _lastRepeatToggle;
+    private static bool _lastMelodicToggle;
 
     private static Type? _wahType;
     private static Type? _repeatType;
@@ -55,35 +76,41 @@ internal static class FoolCards
         _melodicType = TypeLookup.Find<CardModel>("MegaCrit.Sts2.Core.Models.Cards.MelodicShot", "MelodicShot")
             ?? throw new TypeLoadException("MelodicShot (CardModel) was not found in sts2.dll");
 
+        _lastRepeatToggle = Config.IsEnabled(RevertIds.RepeatShot);
+        _lastMelodicToggle = Config.IsEnabled(RevertIds.MelodicShot);
+
+        // Canonical models cache DynamicVars on first access, so a toggle flip can leave a
+        // stale 15/13 behind. Invalidate the canonical cache on toggle changes.
+        harmony.Patch(TypeLookup.RequireGetter(typeof(CardModel), "DynamicVars"),
+            prefix: new HarmonyMethod(typeof(FoolCards), nameof(DynamicVarsPrefix)),
+            postfix: new HarmonyMethod(typeof(FoolCards), nameof(DynamicVarsPostfix)));
+
         // Wah Symphony
         harmony.Patch(TypeLookup.RequireGetter(_wahType, "CanonicalVars"),
             postfix: new HarmonyMethod(typeof(FoolCards), nameof(WahCanonicalVarsPostfix)));
-        harmony.Patch(TypeLookup.RequireGetter(typeof(CardModel), "DynamicVars"),
-            postfix: new HarmonyMethod(typeof(FoolCards), nameof(WahDynamicVarsPostfix)));
         harmony.Patch(TypeLookup.RequireMethod(_wahType, "OnPlay"),
             prefix: new HarmonyMethod(typeof(FoolCards), nameof(WahOnPlayPrefix)));
         harmony.Patch(TypeLookup.RequireGetter(_wahType, "ExtraHoverTips"),
             postfix: new HarmonyMethod(typeof(FoolCards), nameof(WahExtraHoverTipsPostfix)));
 
-        // Repeat Shot
+        // Repeat Shot: base value follows the toggle; vanilla OnUpgrade still runs so its
+        // UpgradeValueBy sets WasJustUpgraded (green highlight), then we add the remaining delta.
         harmony.Patch(TypeLookup.RequireGetter(_repeatType, "CanonicalVars"),
             postfix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatCanonicalVarsPostfix)));
         harmony.Patch(TypeLookup.RequireMethod(_repeatType, "OnUpgrade"),
-            prefix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatOnUpgradePrefix)));
+            prefix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatOnUpgradePrefix)),
+            postfix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatOnUpgradePostfix)));
         harmony.Patch(TypeLookup.RequireMethod(typeof(CardModel), "UpgradeInternal"),
             postfix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatUpgradeInternalPostfix)));
-        harmony.Patch(TypeLookup.RequireGetter(typeof(CardModel), "DynamicVars"),
-            postfix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatDynamicVarsPostfix)));
         harmony.Patch(TypeLookup.RequireMethod(_repeatType, "OnPlay"),
             prefix: new HarmonyMethod(typeof(FoolCards), nameof(RepeatOnPlayPrefix)));
 
-        // Melodic Shot
+        // Melodic Shot: same approach, plus EnergyCost.UpgradeBy(-1) for the green 0-cost preview.
         harmony.Patch(TypeLookup.RequireMethod(_melodicType, "OnUpgrade"),
-            prefix: new HarmonyMethod(typeof(FoolCards), nameof(MelodicOnUpgradePrefix)));
+            prefix: new HarmonyMethod(typeof(FoolCards), nameof(MelodicOnUpgradePrefix)),
+            postfix: new HarmonyMethod(typeof(FoolCards), nameof(MelodicOnUpgradePostfix)));
         harmony.Patch(TypeLookup.RequireMethod(typeof(CardModel), "UpgradeInternal"),
             postfix: new HarmonyMethod(typeof(FoolCards), nameof(MelodicUpgradeInternalPostfix)));
-        harmony.Patch(TypeLookup.RequireGetter(typeof(CardModel), "DynamicVars"),
-            postfix: new HarmonyMethod(typeof(FoolCards), nameof(MelodicDynamicVarsPostfix)));
         harmony.Patch(TypeLookup.RequireMethod(_melodicType, "OnPlay"),
             prefix: new HarmonyMethod(typeof(FoolCards), nameof(MelodicOnPlayPrefix)));
     }
@@ -91,6 +118,56 @@ internal static class FoolCards
     private static bool IsWah(CardModel card) => _wahType != null ? card.GetType() == _wahType : card.GetType().Name == "WahSymphony";
     private static bool IsRepeat(CardModel card) => _repeatType != null ? card.GetType() == _repeatType : card.GetType().Name == "RepeatShot";
     private static bool IsMelodic(CardModel card) => _melodicType != null ? card.GetType() == _melodicType : card.GetType().Name == "MelodicShot";
+
+    // ---- Shared DynamicVars guard -------------------------------------------
+
+    [HarmonyPriority(Priority.First)]
+    public static void DynamicVarsPrefix(CardModel? __instance)
+    {
+        if (__instance == null || __instance.IsMutable) return;
+        FieldInfo? field = DynamicVarsField;
+        if (field == null) return;
+
+        if (IsRepeat(__instance))
+        {
+            bool enabled = Config.IsEnabled(RevertIds.RepeatShot);
+            if (enabled != _lastRepeatToggle)
+            {
+                _lastRepeatToggle = enabled;
+                field.SetValue(__instance, null);
+            }
+        }
+        else if (IsMelodic(__instance))
+        {
+            bool enabled = Config.IsEnabled(RevertIds.MelodicShot);
+            if (enabled != _lastMelodicToggle)
+            {
+                _lastMelodicToggle = enabled;
+                field.SetValue(__instance, null);
+            }
+        }
+    }
+
+    public static void DynamicVarsPostfix(CardModel? __instance, DynamicVarSet? __result)
+    {
+        if (__instance == null || __result == null) return;
+        if (IsWah(__instance))
+        {
+            if (Config.IsEnabled(RevertIds.WahSymphony) &&
+                __result.TryGetValue(CalculatedDamageKey, out DynamicVar? var) && var is CalculatedVar calc)
+            {
+                EnforceWahMultiplier(calc, true);
+            }
+        }
+        else if (IsRepeat(__instance))
+        {
+            if (!_inRepeatOnUpgrade) EnforceRepeatDamage(__instance, __result);
+        }
+        else if (IsMelodic(__instance))
+        {
+            if (!_inMelodicOnUpgrade) EnforceMelodicUpgrade(__instance, __result);
+        }
+    }
 
     // ---- Wah Symphony -------------------------------------------------------
 
@@ -103,16 +180,6 @@ internal static class FoolCards
             {
                 EnforceWahMultiplier(calc, true);
             }
-        }
-    }
-
-    public static void WahDynamicVarsPostfix(CardModel? __instance, DynamicVarSet? __result)
-    {
-        if (!Config.IsEnabled(RevertIds.WahSymphony) ||
-            __instance == null || __result == null || !IsWah(__instance)) return;
-        if (__result.TryGetValue(CalculatedDamageKey, out DynamicVar? var) && var is CalculatedVar calc)
-        {
-            EnforceWahMultiplier(calc, true);
         }
     }
 
@@ -199,33 +266,37 @@ internal static class FoolCards
         }
     }
 
-    /// <summary>
-    /// Replace RepeatShot.OnUpgrade while the revert is enabled. CardModel.UpgradeInternal
-    /// increments CurrentUpgradeLevel BEFORE calling OnUpgrade, so the DynamicVars getter
-    /// postfix may already have set Damage to the upgraded target. Skipping vanilla's +3
-    /// prevents double-applying the upgrade (13/15 -> 20, not 23).
-    /// </summary>
     public static bool RepeatOnUpgradePrefix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.RepeatShot) || __instance == null || !IsRepeat(__instance)) return true;
-        if (__instance.DynamicVars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
-            KnownRepeatDamage.Contains(var.BaseValue))
+        _inRepeatOnUpgrade = true;
+        return true; // vanilla +3 runs on the toggle-correct base value
+    }
+
+    /// <summary>
+    /// Vanilla OnUpgrade applied +3 via UpgradeValueBy (which sets WasJustUpgraded = true).
+    /// Add the remaining +2 the same way so 15 -> 18 -> 20 stays highlighted green.
+    /// </summary>
+    public static void RepeatOnUpgradePostfix(CardModel? __instance)
+    {
+        try
         {
-            var.BaseValue = RepeatUpgradedDamage;
+            if (!Config.IsEnabled(RevertIds.RepeatShot) || __instance == null || !IsRepeat(__instance)) return;
+            if (__instance.DynamicVars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
+                var.BaseValue == RepeatBaseDamage + VanillaRepeatUpgradeDelta)
+            {
+                var.UpgradeValueBy(RepeatUpgradeDelta - VanillaRepeatUpgradeDelta);
+            }
         }
-        return false; // skip vanilla +3 damage
+        finally
+        {
+            _inRepeatOnUpgrade = false;
+        }
     }
 
     public static void RepeatUpgradeInternalPostfix(CardModel? __instance)
     {
         if (!Config.IsEnabled(RevertIds.RepeatShot) || __instance == null || !IsRepeat(__instance)) return;
         EnforceRepeatDamage(__instance, __instance.DynamicVars);
-    }
-
-    public static void RepeatDynamicVarsPostfix(CardModel? __instance, DynamicVarSet? __result)
-    {
-        if (!Config.IsEnabled(RevertIds.RepeatShot) || __instance == null || __result == null || !IsRepeat(__instance)) return;
-        EnforceRepeatDamage(__instance, __result);
     }
 
     public static void RepeatOnPlayPrefix(CardModel? __instance)
@@ -237,9 +308,15 @@ internal static class FoolCards
     private static void EnforceRepeatDamage(CardModel card, DynamicVarSet vars)
     {
         if (!vars.TryGetValue(DamageKey, out DynamicVar? var) || var == null) return;
-        decimal expected = card.IsUpgraded ? RepeatUpgradedDamage : RepeatBaseDamage;
+        bool revert = Config.IsEnabled(RevertIds.RepeatShot);
+        decimal baseExpected = revert ? RepeatBaseDamage : VanillaRepeatBaseDamage;
+        decimal expected = card.IsUpgraded
+            ? baseExpected + (revert ? RepeatUpgradeDelta : VanillaRepeatUpgradeDelta)
+            : baseExpected;
         if (KnownRepeatDamage.Contains(var.BaseValue) && var.BaseValue != expected)
         {
+            // BaseValue setter does not clear WasJustUpgraded, so green upgrade highlights survive
+            // a toggle flip on an already-upgraded in-memory card.
             var.BaseValue = expected;
         }
     }
@@ -247,40 +324,42 @@ internal static class FoolCards
     // ---- Melodic Shot -------------------------------------------------------
 
     /// <summary>
-    /// Replace MelodicShot.OnUpgrade regardless of the toggle. CardModel.UpgradeInternal
-    /// increments CurrentUpgradeLevel before OnUpgrade, so the DynamicVars getter postfix
-    /// may already have set Damage to the target value. Skipping vanilla's +2 prevents
-    /// double-applying the upgrade (12 -> 16 with revert off, 13 -> 15 with revert on).
+    /// Let vanilla +2 run first (setting WasJustUpgraded), then adjust damage to 13 and
+    /// reduce the upgraded cost to 0 via UpgradeBy so both numbers highlight green.
     /// </summary>
     public static bool MelodicOnUpgradePrefix(CardModel? __instance)
     {
-        if (__instance == null || !IsMelodic(__instance)) return true;
+        _inMelodicOnUpgrade = true;
+        return true; // vanilla +2 runs on the toggle-correct base value
+    }
 
-        bool revert = Config.IsEnabled(RevertIds.MelodicShot);
-        decimal expected = revert ? MelodicUpgradedDamage : 14m;
+    public static void MelodicOnUpgradePostfix(CardModel? __instance)
+    {
+        try
+        {
+            if (!Config.IsEnabled(RevertIds.MelodicShot) || __instance == null || !IsMelodic(__instance)) return;
 
-        if (__instance.DynamicVars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
-            KnownMelodicDamage.Contains(var.BaseValue))
-        {
-            var.BaseValue = expected;
+            if (__instance.DynamicVars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
+                var.BaseValue == VanillaMelodicUpgradedDamage)
+            {
+                var.UpgradeValueBy(MelodicUpgradedDamage - VanillaMelodicUpgradedDamage);
+            }
+            if (__instance.IsMutable &&
+                __instance.EnergyCost.GetWithModifiers(CostModifiers.None) == VanillaMelodicUpgradedCost)
+            {
+                __instance.EnergyCost.UpgradeBy(MelodicUpgradedCost - VanillaMelodicUpgradedCost);
+            }
         }
-        if (revert && __instance.IsMutable)
+        finally
         {
-            __instance.EnergyCost.UpgradeBy(MelodicUpgradedCost - __instance.EnergyCost.GetWithModifiers(CostModifiers.None));
+            _inMelodicOnUpgrade = false;
         }
-        return false; // skip vanilla +2 damage / no cost reduction
     }
 
     public static void MelodicUpgradeInternalPostfix(CardModel? __instance)
     {
         if (__instance == null || !IsMelodic(__instance)) return;
         EnforceMelodicUpgrade(__instance, __instance.DynamicVars);
-    }
-
-    public static void MelodicDynamicVarsPostfix(CardModel? __instance, DynamicVarSet? __result)
-    {
-        if (__instance == null || __result == null || !IsMelodic(__instance)) return;
-        EnforceMelodicUpgrade(__instance, __result);
     }
 
     public static void MelodicOnPlayPrefix(CardModel? __instance)
@@ -291,21 +370,26 @@ internal static class FoolCards
 
     private static void EnforceMelodicUpgrade(CardModel card, DynamicVarSet vars)
     {
-        if (!card.IsUpgraded) return;
         bool revert = Config.IsEnabled(RevertIds.MelodicShot);
 
-        if (vars.TryGetValue(DamageKey, out DynamicVar? var) && var != null &&
-            KnownMelodicDamage.Contains(var.BaseValue))
+        if (vars.TryGetValue(DamageKey, out DynamicVar? var) && var != null)
         {
-            decimal expected = revert ? MelodicUpgradedDamage : 14m;
-            if (var.BaseValue != expected) var.BaseValue = expected;
+            decimal expected = !card.IsUpgraded
+                ? MelodicBaseDamage
+                : (revert ? MelodicUpgradedDamage : VanillaMelodicUpgradedDamage);
+            if (KnownMelodicDamage.Contains(var.BaseValue) && var.BaseValue != expected)
+            {
+                var.BaseValue = expected;
+            }
         }
 
         if (card.IsMutable)
         {
-            int expectedCost = revert ? MelodicUpgradedCost : 1;
+            int expectedCost = !card.IsUpgraded
+                ? MelodicBaseCost
+                : (revert ? MelodicUpgradedCost : VanillaMelodicUpgradedCost);
             int current = card.EnergyCost.GetWithModifiers(CostModifiers.None);
-            if ((current == 0 || current == 1) && current != expectedCost)
+            if ((current == MelodicUpgradedCost || current == MelodicBaseCost) && current != expectedCost)
             {
                 card.EnergyCost.SetCustomBaseCost(expectedCost);
             }
