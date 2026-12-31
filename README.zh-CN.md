@@ -63,7 +63,7 @@
 
 ## 安装
 
-1. 在 Steam 创意工坊订阅；或
+1. 在 Steam 创意工坊订阅：<https://steamcommunity.com/sharedfiles/filedetails/?id=3867090335>；或
 2. 从源码构建（见下），将 `CustomBalance.dll` 与 `CustomBalance.json` 复制到：
    ```
    <Slay the Spire 2>/mods/CustomBalance/

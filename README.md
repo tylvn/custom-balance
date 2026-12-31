@@ -63,7 +63,7 @@ Every revert modifies the existing vanilla `CardModel` / `RelicModel` via Harmon
 
 ## Install
 
-1. Subscribe on the Steam Workshop, **or**
+1. Subscribe on the Steam Workshop: <https://steamcommunity.com/sharedfiles/filedetails/?id=3867090335>, **or**
 2. Build from source (below) and copy `CustomBalance.dll` + `CustomBalance.json` into:
    ```
    <Slay the Spire 2>/mods/CustomBalance/
