@@ -41,7 +41,7 @@
 启动时会自动检测 `CustomCardBalance` 是否已加载：
 
 - **补丁模式（已安装 CCB）**：在 CCB 共享的「平衡调整」面板中新增第三个 **「回调选项」** 页签，沿用完全一致的配色、字体、布局与操作逻辑。F1 = 卡牌平衡、**F2 = 回调选项**、F3 = 升阶平衡，无需再找独立设置窗口。
-- **独立模式（未安装 CCB）**：同一个面板通过主菜单「回调选项」按钮、设置页入口或 **F2** 打开；若同时安装了 BaseLib，也会以反射方式注册到 BaseLib 的模组设置菜单。
+- **独立模式（未安装 CCB）**：同一个面板通过主菜单「回调选项」按钮、设置页入口或 **F2** 打开。
 
 多人对局进行中会锁定设置按钮并给出提示（模组标记为 `affects_gameplay: true`）。
 
@@ -51,7 +51,7 @@
 %AppData%/SlayTheSpire2/mod_configs/CustomBalance.cfg
 ```
 
-采用与 BaseLib 兼容的 `Dictionary<string, string>` JSON 格式；游戏内面板、BaseLib 菜单与手动修改共用同一文件（最多 250 ms 内刷新）。首次启动时会自动导入旧版 `FoolRevert.cfg` 与 `SynchronizeRevert.cfg` 中的开关及 `CallbackVersion`。
+采用与 BaseLib 兼容的 `Dictionary<string, string>` JSON 格式；游戏内面板与手动修改共用同一文件（最多 250 ms 内刷新）。首次启动时会自动导入旧版 `FoolRevert.cfg` 与 `SynchronizeRevert.cfg` 中的开关及 `CallbackVersion`。
 
 ---
 

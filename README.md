@@ -41,7 +41,7 @@ All ten toggles default to **on**, matching the behavior of subscribing to all e
 At startup the mod checks whether `CustomCardBalance` is loaded:
 
 - **Companion mode (Custom Card Balance present):** adds a third **「回调选项」 (Revert Options)** tab inside CCB's shared **「平衡调整」** panel, using the same colors, fonts, layout and workflow. F1 = Custom Card Balance, **F2 = Revert Options**, F3 = Custom Ascension Balance. No extra config window to hunt for.
-- **Standalone mode (CCB absent):** the identical settings panel is opened from the main-menu **「回调选项」** button, the Settings screen row, or **F2**. If BaseLib is installed, the same switches also appear in BaseLib's Mod Settings menu via reflection-only registration.
+- **Standalone mode (CCB absent):** the identical settings panel is opened from the main-menu **「回调选项」** button, the Settings screen row, or **F2**.
 
 When a multiplayer run is in progress, editing is locked with a visible notice, because `affects_gameplay` is `true`.
 
@@ -51,7 +51,7 @@ When a multiplayer run is in progress, editing is locked with a visible notice, 
 %AppData%/SlayTheSpire2/mod_configs/CustomBalance.cfg
 ```
 
-Stored as a BaseLib-compatible `Dictionary<string, string>` JSON object. The in-game UI, BaseLib's menu, and manual edits all read the same file (refreshed at most every 250 ms). On first launch, switches and the `CallbackVersion` from legacy `FoolRevert.cfg` / `SynchronizeRevert.cfg` are imported automatically.
+Stored as a BaseLib-compatible `Dictionary<string, string>` JSON object so the in-game UI and manual edits share the same file (refreshed at most every 250 ms). On first launch, switches and the `CallbackVersion` from legacy `FoolRevert.cfg` / `SynchronizeRevert.cfg` are imported automatically.
 
 ---
 

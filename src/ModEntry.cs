@@ -72,6 +72,10 @@ public static class ModEntry
             AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.NGame), "_Input"),
             new HarmonyMethod(typeof(UiDispatcher), nameof(UiDispatcher.Prefix))));
 
+        Install("FeedbackHotkeyGuard", () => harmony.Patch(
+            AccessTools.Method(typeof(MegaCrit.Sts2.Core.Nodes.Screens.FeedbackScreen.NFeedbackScreenOpener), "_Input"),
+            new HarmonyMethod(typeof(FeedbackHotkeyGuard), nameof(FeedbackHotkeyGuard.Prefix))));
+
         int total = active.Count + failed.Count;
         if (failed.Count == 0)
         {

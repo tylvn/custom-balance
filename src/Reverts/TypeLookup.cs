@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using MegaCrit.Sts2.Core.Models;
 
@@ -49,8 +50,18 @@ internal static class TypeLookup
 
     public static MethodInfo RequireMethod(Type type, string methodName)
     {
-        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        return type.GetMethod(methodName, flags, null, Type.EmptyTypes, null)
-            ?? throw new MissingMethodException(type.Name + "." + methodName + " was not found");
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public |
+                                   BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.FlattenHierarchy;
+        MethodInfo[] matches = type.GetMethods(flags).Where(m => m.Name == methodName).ToArray();
+        if (matches.Length == 1)
+        {
+            return matches[0];
+        }
+        MethodInfo? parameterless = matches.FirstOrDefault(m => m.GetParameters().Length == 0);
+        if (parameterless != null)
+        {
+            return parameterless;
+        }
+        throw new MissingMethodException(type.Name + "." + methodName + " was not found (or is ambiguous)");
     }
 }

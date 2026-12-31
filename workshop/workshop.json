@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "Added bilingual English-first and Simplified Chinese Workshop description (no gameplay changes).",
+  "changeNote": "1.0.1: Fixed runtime method lookup so all 10 reverts install reliably, fixed embedded tab rendering and F2 conflict with vanilla Feedback screen, and removed runtime code generation for rule 3 compliance.",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []

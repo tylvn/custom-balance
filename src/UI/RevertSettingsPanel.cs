@@ -29,13 +29,24 @@ public class RevertSettingsPanel : Control
     public void Initialize(bool embedded)
     {
         _embedded = embedded;
-        this.SetAnchorsAndOffsetsPreset((LayoutPreset)15, (LayoutPresetMode)0, 0);
+        if (embedded)
+        {
+            // Embedded inside CustomCardBalance's VBoxContainer page stack: expand to fill.
+            SizeFlagsHorizontal = (SizeFlags)3;
+            SizeFlagsVertical = (SizeFlags)3;
+            CustomMinimumSize = new Vector2(1100f, 620f);
+        }
+        else
+        {
+            this.SetAnchorsAndOffsetsPreset((LayoutPreset)15, (LayoutPresetMode)0, 0);
+        }
         this.MouseFilter = (Godot.Control.MouseFilterEnum)2;
         this.Visible = false;
     }
 
     public void RefreshDraft()
     {
+        EnsureUiBuilt();
         _draft = new Dictionary<string, bool>(Config.Snapshot(), StringComparer.Ordinal);
         _syncVersion = Config.SnapshotSynchronizeVersion();
         RenderDraft();
@@ -81,24 +92,42 @@ public class RevertSettingsPanel : Control
     private void BuildUi()
     {
         PanelContainer root = new PanelContainer();
-        root.AnchorLeft = 0.055f;
-        root.AnchorTop = 0.075f;
-        root.AnchorRight = 0.945f;
-        root.AnchorBottom = 0.925f;
-        root.OffsetLeft = -16f;
-        root.OffsetRight = 16f;
+        if (_embedded)
+        {
+            root.AnchorRight = 1f;
+            root.AnchorBottom = 1f;
+            root.SizeFlagsHorizontal = (SizeFlags)3;
+            root.SizeFlagsVertical = (SizeFlags)3;
+        }
+        else
+        {
+            root.AnchorLeft = 0.055f;
+            root.AnchorTop = 0.075f;
+            root.AnchorRight = 0.945f;
+            root.AnchorBottom = 0.925f;
+            root.OffsetLeft = -16f;
+            root.OffsetRight = 16f;
+        }
         root.AddThemeStyleboxOverride("panel",
             (StyleBox)(object)Box("201D20F5", "A58B50", 2, 24));
         this.AddChild(root, false, (Godot.Node.InternalMode)0);
 
-        MarginContainer margin = new MarginContainer();
+        MarginContainer margin = new MarginContainer
+        {
+            SizeFlagsHorizontal = (SizeFlags)3,
+            SizeFlagsVertical = (SizeFlags)3
+        };
         margin.AddThemeConstantOverride("margin_left", 34);
         margin.AddThemeConstantOverride("margin_top", 26);
         margin.AddThemeConstantOverride("margin_right", 34);
         margin.AddThemeConstantOverride("margin_bottom", 22);
         root.AddChild(margin, false, (Godot.Node.InternalMode)0);
 
-        VBoxContainer column = new VBoxContainer();
+        VBoxContainer column = new VBoxContainer
+        {
+            SizeFlagsHorizontal = (SizeFlags)3,
+            SizeFlagsVertical = (SizeFlags)3
+        };
         column.AddThemeConstantOverride("separation", 12);
         margin.AddChild(column, false, (Godot.Node.InternalMode)0);
 
@@ -123,19 +152,29 @@ public class RevertSettingsPanel : Control
         column.AddChild(_multiplayerLockHint, false, (Godot.Node.InternalMode)0);
 
         PanelContainer table = new PanelContainer();
+        table.SizeFlagsHorizontal = (SizeFlags)3;
         table.SizeFlagsVertical = (SizeFlags)3;
+        table.CustomMinimumSize = new Vector2(0f, 300f);
         table.AddThemeStyleboxOverride("panel",
             (StyleBox)(object)Box("11131BE8", "6B5A38", 1, 18));
         column.AddChild(table, false, (Godot.Node.InternalMode)0);
 
-        MarginContainer tableMargin = new MarginContainer();
+        MarginContainer tableMargin = new MarginContainer
+        {
+            SizeFlagsHorizontal = (SizeFlags)3,
+            SizeFlagsVertical = (SizeFlags)3
+        };
         tableMargin.AddThemeConstantOverride("margin_left", 18);
         tableMargin.AddThemeConstantOverride("margin_top", 16);
         tableMargin.AddThemeConstantOverride("margin_right", 18);
         tableMargin.AddThemeConstantOverride("margin_bottom", 14);
         table.AddChild(tableMargin, false, (Godot.Node.InternalMode)0);
 
-        VBoxContainer tableColumn = new VBoxContainer();
+        VBoxContainer tableColumn = new VBoxContainer
+        {
+            SizeFlagsHorizontal = (SizeFlags)3,
+            SizeFlagsVertical = (SizeFlags)3
+        };
         tableColumn.AddThemeConstantOverride("separation", 6);
         tableMargin.AddChild(tableColumn, false, (Godot.Node.InternalMode)0);
 
@@ -149,7 +188,9 @@ public class RevertSettingsPanel : Control
 
         ScrollContainer scroll = new ScrollContainer
         {
+            SizeFlagsHorizontal = (SizeFlags)3,
             SizeFlagsVertical = (SizeFlags)3,
+            CustomMinimumSize = new Vector2(0f, 240f),
             HorizontalScrollMode = (Godot.ScrollContainer.ScrollMode)0,
             VerticalScrollMode = (Godot.ScrollContainer.ScrollMode)2,
             ScrollDeadzone = 12

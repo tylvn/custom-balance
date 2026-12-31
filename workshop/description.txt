@@ -21,13 +21,13 @@ A single, configurable [b]Slay the Spire 2[/b] mod that merges eight "revert" mo
 
 When Custom Card Balance is installed, this mod adds a third [b]"回调选项" (Revert Options)[/b] tab inside its shared "平衡调整" panel — the same colors, layout and workflow. F1 = Custom Card Balance, [b]F2 = Revert Options[/b], F3 = Custom Ascension Balance. No separate config window to hunt for.
 
-When Custom Card Balance is not installed, the identical panel is available standalone from the main menu, the Settings screen, or F2. If BaseLib is installed, the same switches also appear in BaseLib's Mod Settings menu. Multiplayer runs lock editing with a visible notice.
+When Custom Card Balance is not installed, the identical panel is available standalone from the main menu, the Settings screen, or F2. Multiplayer runs lock editing with a visible notice.
 
 [b]Compatibility[/b]
 
 - Patches vanilla models in place: no new card IDs, no disabled duplicate cards; saves, compendium, statistics and achievements stay intact.
 - All 17 game languages supported via toggle-aware dynamic description overrides; switching a toggle off instantly restores vanilla text.
-- No hard framework requirement; no PCK; optional BaseLib integration is reflection-only.
+- No hard framework requirement; no PCK; no runtime code generation or dynamic DLL loading.
 - Compatible with StatTheRelics, RelicLedger, RelicTracker and similar stat mods.
 
 [b]Install & settings[/b]
@@ -63,13 +63,13 @@ Subscribe via Steam Workshop, or copy [b]CustomBalance.dll[/b] and [b]CustomBala
 
 安装「自定义卡牌平衡」后，本模组会在其共享的「平衡调整」面板中新增第三个[b]「回调选项」[/b]页签，沿用完全一致的配色、布局与操作逻辑。F1 = 卡牌平衡、[b]F2 = 回调选项[/b]、F3 = 升阶平衡，无需寻找独立设置窗口。
 
-未安装「自定义卡牌平衡」时，同一个面板可通过主菜单、设置页或 F2 独立打开；若同时安装 BaseLib，也会出现在 BaseLib 的模组设置菜单中。多人对局进行中会锁定设置并给出提示。
+未安装「自定义卡牌平衡」时，同一个面板可通过主菜单、设置页或 F2 独立打开。多人对局进行中会锁定设置并给出提示。
 
 [b]兼容性[/b]
 
 - 原版模型就地 Patch：不新增卡牌 ID、不禁用重复卡牌，存档、图鉴、统计与成就记录保持完好。
 - 支持全部 17 种游戏语言，采用可开关的动态描述覆盖；关闭开关后立即回退原版文本。
-- 无强制前置框架、不含 PCK；BaseLib 集成为纯反射实现。
+- 无强制前置框架、不含 PCK；不使用运行时代码生成或动态 DLL 加载。
 - 与 StatTheRelics、RelicLedger、RelicTracker 等统计类模组兼容。
 
 [b]安装与设置[/b]

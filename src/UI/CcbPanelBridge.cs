@@ -39,8 +39,9 @@ internal static class CcbPanelBridge
                 .FirstOrDefault(a => string.Equals(a.GetName().Name, "CustomCardBalance", StringComparison.OrdinalIgnoreCase));
             if (ccb == null)
             {
-                try { ccb = Assembly.Load("CustomCardBalance"); }
-                catch (Exception) { return false; }
+                // Rule 3: never load DLLs at runtime. CustomCardBalance is already in the
+                // AppDomain when the game initializes mods; if it loads later, stay standalone.
+                return false;
             }
             _ccbPanelType = ccb.GetType(CcbTypeName, throwOnError: false);
             return _ccbPanelType != null && typeof(Control).IsAssignableFrom(_ccbPanelType);
@@ -195,6 +196,7 @@ internal static class CcbPanelBridge
         RevertSettingsPanel page = new RevertSettingsPanel();
         page.Name = "CustomBalanceRevertPage";
         page.Initialize(embedded: true);
+        page.RefreshDraft();
         page.OnCloseRequested = () =>
         {
             _revertTabActive = false;
@@ -219,6 +221,7 @@ internal static class CcbPanelBridge
         {
             if (_cardsPage != null) _cardsPage.Visible = false;
             if (_ascensionPage != null) _ascensionPage.Visible = false;
+            _revertPage.RefreshDraft();
             _revertPage.Visible = true;
             _revertPage.MouseFilter = (Godot.Control.MouseFilterEnum)0;
         }
