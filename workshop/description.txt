@@ -1,38 +1,81 @@
-[b]Custom Balance: Revert Collection (自定义平衡回调合集)[/b]
+[h1]English[/h1]
 
-A single, configurable collection of 8 in-place balance revert mods for [b]Slay the Spire 2[/b] (v0.115.0). Works [b]standalone[/b] or as a [b]seamless companion patch to Custom Card Balance[/b] (workshop 3748762011). Every revert is independently toggleable and takes effect immediately.
+[b]Custom Balance: Revert Collection[/b]
 
-[b]Included reverts / 包含回调[/b]
+A single, configurable [b]Slay the Spire 2[/b] mod that merges eight "revert" mods into one. It patches vanilla cards and relics [b]in place[/b], works [b]standalone[/b] or as a [b]seamless companion patch to Custom Card Balance[/b] ([url=https://steamcommunity.com/sharedfiles/filedetails/?id=3748762011]workshop 3748762011[/url]), and lets you toggle every revert individually with immediate effect — no restart required.
+
+[b]Included reverts[/b]
 
 [list]
 [*][b]Beautiful Bracelet (华美手镯)[/b] — choose 4 cards to enchant with Swift 2 instead of 4 random cards.
 [*][b]Signet Ring (图章戒指)[/b] — gain 999 Gold on pickup (vanilla: 888).
 [*][b]Regalite (君王矿石)[/b] — gain 2 Block whenever you create a card (vanilla: first card each turn for 4 Block).
-[*][b]Brilliant Scarf (艳丽围巾)[/b] — 5th card played from hand each turn is free (vanilla: 6th).
+[*][b]Brilliant Scarf (艳丽围巾)[/b] — the 5th card played from hand each turn is free (vanilla: 6th).
 [*][b]Meat Cleaver / Cook (切肉刀·烹饪)[/b] — remove 2 cards and gain 9 Max HP (vanilla: 5).
 [*][b]Null (空值)[/b] — apply 2 Weak, upgraded 3 Weak (vanilla: 1 / 2).
-[*][b]Synchronize (同步)[/b] — selectable historical versions: V0_110 (2/3 Focus, no Exhaust), V0_104 (2 Focus + Exhaust, upgrade removes Exhaust), or Vanilla (1/2 Focus).
-[*][b]Fool rare attacks (愚者稀有攻击)[/b] — Wah Symphony counts Wah/Cho/Ki again; Repeat Shot 15 (20 upgraded); Melodic Shot upgraded +1 damage and 0 cost.
+[*][b]Synchronize (同步)[/b] — selectable historical versions: V0_110 (2/3 Focus per unique Orb, no Exhaust), V0_104 (2 Focus + Exhaust, upgrade removes Exhaust), or Vanilla (1/2 Focus).
+[*][b]Fool rare attacks (愚者稀有攻击)[/b] — Wah Symphony counts Wah / Cho / Ki cards again; Repeat Shot 15 damage (20 upgraded); Melodic Shot upgraded +1 damage (12 → 13) and 0 cost.
 [/list]
 
-[b]Seamless Custom Card Balance integration / 与「自定义卡牌平衡」无缝衔接[/b]
+[b]Seamless Custom Card Balance integration[/b]
 
-When Custom Card Balance is installed, this mod adds a [b]third "回调选项" tab[/b] inside its shared "平衡调整" panel — the same colors, layout and workflow. Use F1 for cards, F2 for reverts, F3 for ascension, or the main-menu / settings entry. No separate mod-config window to hunt for.
+When Custom Card Balance is installed, this mod adds a third [b]"回调选项" (Revert Options)[/b] tab inside its shared "平衡调整" panel — the same colors, layout and workflow. F1 = Custom Card Balance, [b]F2 = Revert Options[/b], F3 = Custom Ascension Balance. No separate config window to hunt for.
 
-When Custom Card Balance is not installed, the identical panel is available standalone from the main menu, the Settings screen, F2, and (optionally) BaseLib's Mod Settings menu.
+When Custom Card Balance is not installed, the identical panel is available standalone from the main menu, the Settings screen, or F2. If BaseLib is installed, the same switches also appear in BaseLib's Mod Settings menu. Multiplayer runs lock editing with a visible notice.
 
-[b]Compatibility / 兼容性[/b]
+[b]Compatibility[/b]
 
-- Patches vanilla models in place: no new card IDs, no disabled duplicate cards, saves / compendium / statistics stay intact.
-- All 17 game languages supported via toggle-aware dynamic description overrides.
-- No hard framework requirement; optional BaseLib integration is reflection-only.
+- Patches vanilla models in place: no new card IDs, no disabled duplicate cards; saves, compendium, statistics and achievements stay intact.
+- All 17 game languages supported via toggle-aware dynamic description overrides; switching a toggle off instantly restores vanilla text.
+- No hard framework requirement; no PCK; optional BaseLib integration is reflection-only.
 - Compatible with StatTheRelics, RelicLedger, RelicTracker and similar stat mods.
-- Multiplayer: host settings are respected; "affects_gameplay: true".
 
-[b]Install / 安装[/b]
+[b]Install & settings[/b]
 
 Subscribe via Steam Workshop, or copy [b]CustomBalance.dll[/b] and [b]CustomBalance.json[/b] into [b]&lt;Slay the Spire 2&gt;/mods/CustomBalance/[/b]. Settings are stored in [b]%AppData%/SlayTheSpire2/mod_configs/CustomBalance.cfg[/b]; switches from standalone FoolRevert / SynchronizeRevert are migrated automatically.
 
-[b]Source / 源码[/b]
+[b]Source[/b]
+
+[url=https://github.com/tylvn/custom-balance]https://github.com/tylvn/custom-balance[/url]
+
+[hr]
+
+[h1]简体中文[/h1]
+
+[b]自定义平衡回调合集（Custom Balance: Revert Collection）[/b]
+
+将 8 个独立的《杀戮尖塔 2》「回调」模组合并为[b]一个可自由配置[/b]的模组。采用[b]原版卡牌 / 遗物就地 Patch[/b]，既可作为[b]独立模组[/b]运行，也可作为[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3748762011]「自定义卡牌平衡」（创意工坊 3748762011）[/url]的[b]无缝补丁[/b]；每个回调都能单独开关并即时生效，无需重启游戏。
+
+[b]包含的回调[/b]
+
+[list]
+[*][b]华美手镯 / Beautiful Bracelet[/b] — 自选 4 张牌附魔迅捷 2（原版随机 4 张）。
+[*][b]图章戒指 / Signet Ring[/b] — 拾起时获得 999 金币（原版 888）。
+[*][b]君王矿石 / Regalite[/b] — 每当你生成一张牌获得 2 格挡（原版每回合首次 4 格挡）。
+[*][b]艳丽围巾 / Brilliant Scarf[/b] — 每回合打出的第 5 张手牌免费（原版第 6 张）。
+[*][b]切肉刀·烹饪 / Meat Cleaver[/b] — 移除 2 张牌并获得 9 点最大生命（原版 5 点）。
+[*][b]空值 / Null[/b] — 施加 2 层虚弱，升级 3 层（原版 1 / 2 层）。
+[*][b]同步 / Synchronize[/b] — 可选历史版本：V0_110（每种球灵 2/3 点集中、无消耗）、V0_104（2 点集中 + 消耗，升级移除消耗）、Vanilla（1/2 点集中）。
+[*][b]愚者稀有攻击[/b] — 「哇 交响乐」重新计入「哇」「啾」「叽」三类牌；「重复射击」15 点伤害（升级 20）；「旋律射击」升级改为伤害 +1（12→13）且耗能降为 0。
+[/list]
+
+[b]与「自定义卡牌平衡」无缝衔接[/b]
+
+安装「自定义卡牌平衡」后，本模组会在其共享的「平衡调整」面板中新增第三个[b]「回调选项」[/b]页签，沿用完全一致的配色、布局与操作逻辑。F1 = 卡牌平衡、[b]F2 = 回调选项[/b]、F3 = 升阶平衡，无需寻找独立设置窗口。
+
+未安装「自定义卡牌平衡」时，同一个面板可通过主菜单、设置页或 F2 独立打开；若同时安装 BaseLib，也会出现在 BaseLib 的模组设置菜单中。多人对局进行中会锁定设置并给出提示。
+
+[b]兼容性[/b]
+
+- 原版模型就地 Patch：不新增卡牌 ID、不禁用重复卡牌，存档、图鉴、统计与成就记录保持完好。
+- 支持全部 17 种游戏语言，采用可开关的动态描述覆盖；关闭开关后立即回退原版文本。
+- 无强制前置框架、不含 PCK；BaseLib 集成为纯反射实现。
+- 与 StatTheRelics、RelicLedger、RelicTracker 等统计类模组兼容。
+
+[b]安装与设置[/b]
+
+在 Steam 创意工坊订阅，或将 [b]CustomBalance.dll[/b] 与 [b]CustomBalance.json[/b] 复制到 [b]&lt;Slay the Spire 2&gt;/mods/CustomBalance/[/b]。配置文件位于 [b]%AppData%/SlayTheSpire2/mod_configs/CustomBalance.cfg[/b]；旧版独立模组 FoolRevert / SynchronizeRevert 的开关会自动迁移。
+
+[b]源码[/b]
 
 [url=https://github.com/tylvn/custom-balance]https://github.com/tylvn/custom-balance[/url]
