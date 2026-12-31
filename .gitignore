@@ -1,0 +1,12 @@
+# Build toolchain cache downloaded by build.py
+.build_tools/
+
+# Upstream clone cache used by tools/sync_upstream.py
+.upstream-cache/
+
+# Generated sync report (PR body / job summary only)
+.upstream-sync-report.md
+
+# Build output
+bin/
+obj/

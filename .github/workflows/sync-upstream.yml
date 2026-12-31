@@ -1,0 +1,52 @@
+name: Sync upstream revert repositories
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Apply upstream updates
+        run: |
+          python tools/sync_upstream.py --apply
+          if [ -f .upstream-sync-report.md ]; then
+            cat .upstream-sync-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Validate local integrity
+        run: |
+          python -m py_compile build.py tools/*.py
+          python tools/sync_upstream.py --validate-local
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open pull request with synchronized changes
+        if: steps.diff.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: sync upstream revert changes"
+          branch: chore/upstream-sync
+          delete-branch: true
+          title: "Sync upstream revert repositories"
+          body-path: .upstream-sync-report.md

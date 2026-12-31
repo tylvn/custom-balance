@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "repos": [
+    {
+      "name": "beautiful-bracelet-revert",
+      "repo": "tylvn/beautiful-bracelet-revert",
+      "branch": "main",
+      "constants": [
+        {
+          "name": "CardCount",
+          "upstreamFile": "Plugin.cs",
+          "localFile": "src/Reverts/BeautifulBracelet.cs",
+          "localName": "CardCount",
+          "kind": "int"
+        },
+        {
+          "name": "SwiftAmount",
+          "upstreamFile": "Plugin.cs",
+          "localFile": "src/Reverts/BeautifulBracelet.cs",
+          "localName": "SwiftAmount",
+          "kind": "int"
+        }
+      ]
+    },
+    {
+      "name": "signet-ring-revert",
+      "repo": "tylvn/signet-ring-revert",
+      "branch": "main",
+      "constants": [
+        {
+          "name": "RevertedGold",
+          "upstreamFile": "ModEntry.cs",
+          "localFile": "src/Reverts/SignetRing.cs",
+          "localName": "RevertedGold",
+          "kind": "int"
+        }
+      ]
+    },
+    {
+      "name": "regalite-revert",
+      "repo": "tylvn/regalite-revert",
+      "branch": "main",
+      "constants": [
+        {
+          "name": "BlockAmount",
+          "upstreamFile": "Plugin.cs",
+          "localFile": "src/Reverts/Regalite.cs",
+          "localName": "BlockAmount",
+          "kind": "decimal"
+        }
+      ]
+    },
+    {
+      "name": "brilliant-scarf-revert",
+      "repo": "tylvn/brilliant-scarf-revert",
+      "branch": "main",
+      "constants": [
+        {
+          "name": "RevertedCardCount",
+          "upstreamFile": "ModEntry.cs",
+          "localFile": "src/Reverts/BrilliantScarf.cs",
+          "localName": "RevertedCardCount",
+          "kind": "int"
+        }
+      ]
+    },
+    {
+      "name": "meat-cleaver-revert",
+      "repo": "tylvn/meat-cleaver-revert",
+      "branch": "main",
+      "constants": [
+        {
+          "name": "RevertedMaxHp",
+          "upstreamFile": "ModEntry.cs",
+          "localFile": "src/Reverts/MeatCleaver.cs",
+          "localName": "RevertedMaxHp",
+          "kind": "int"
+        },
+        {
+          "name": "VanillaMaxHp",
+          "upstreamFile": "ModEntry.cs",
+          "localFile": "src/Reverts/MeatCleaver.cs",
+          "localName": "VanillaMaxHp",
+          "kind": "int"
+        }
+      ]
+    },
+    {
+      "name": "null-revert",
+      "repo": "tylvn/null-revert",
+      "branch": "main",
+      "constants": [
+        {
+          "name": "BaseWeak",
+          "upstreamFile": "src/ModEntry.cs",
+          "localFile": "src/Reverts/NullCard.cs",
+          "localName": "BaseWeak",
+          "kind": "decimal"
+        },
+        {
+          "name": "UpgradedWeak",
+          "upstreamFile": "src/ModEntry.cs",
+          "localFile": "src/Reverts/NullCard.cs",
+          "localName": "UpgradedWeak",
+          "kind": "decimal"
+        }
+      ]
+    },
+    {
+      "name": "synchronize-revert",
+      "repo": "tylvn/synchronize-revert",
+      "branch": "main",
+      "switchBodies": [
+        {
+          "name": "FocusPerOrb",
+          "upstreamFile": "src/SynchronizeRevert/Settings.cs",
+          "localFile": "src/Reverts/Synchronize.cs",
+          "upstreamPrefix": "CallbackVersion.",
+          "localPrefix": "SynchronizeCallbackVersion."
+        }
+      ]
+    },
+    {
+      "name": "fool-revert",
+      "repo": "tylvn/fool-revert",
+      "branch": "main",
+      "constants": [
+        {
+          "name": "WahBaseDamage",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "WahBaseDamage",
+          "kind": "decimal"
+        },
+        {
+          "name": "WahExtraDamage",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "WahExtraDamage",
+          "kind": "decimal"
+        },
+        {
+          "name": "WahUpgradedExtraDamage",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "WahUpgradedExtraDamage",
+          "kind": "decimal"
+        },
+        {
+          "name": "RepeatBaseDamage",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "RepeatBaseDamage",
+          "kind": "decimal"
+        },
+        {
+          "name": "RepeatUpgradedDamage",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "RepeatUpgradedDamage",
+          "kind": "decimal"
+        },
+        {
+          "name": "MelodicBaseDamage",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "MelodicBaseDamage",
+          "kind": "decimal"
+        },
+        {
+          "name": "MelodicUpgradedDamage",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "MelodicUpgradedDamage",
+          "kind": "decimal"
+        },
+        {
+          "name": "MelodicUpgradedCost",
+          "upstreamFile": "src/CardPatches.cs",
+          "localFile": "src/Reverts/FoolCards.cs",
+          "localName": "MelodicUpgradedCost",
+          "kind": "int"
+        }
+      ]
+    }
+  ]
+}

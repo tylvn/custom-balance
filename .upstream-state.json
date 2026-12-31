@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "repos": {
+    "beautiful-bracelet-revert": {
+      "sha": "7ddbf6efef1cb77f7e1b0210c6289f7fb2ab332a",
+      "constants": {
+        "CardCount": "4",
+        "SwiftAmount": "2"
+      },
+      "switchBodies": {}
+    },
+    "signet-ring-revert": {
+      "sha": "a7ceebbbc67238381fb60871cc65b888285e3a8c",
+      "constants": {
+        "RevertedGold": "999"
+      },
+      "switchBodies": {}
+    },
+    "regalite-revert": {
+      "sha": "e6f6fb44bbc006c5a2a38ae608c31aee0208a2ca",
+      "constants": {
+        "BlockAmount": "2"
+      },
+      "switchBodies": {}
+    },
+    "brilliant-scarf-revert": {
+      "sha": "1845b2cd81f2ac54702aadd837504e857973f6a2",
+      "constants": {
+        "RevertedCardCount": "5"
+      },
+      "switchBodies": {}
+    },
+    "meat-cleaver-revert": {
+      "sha": "be069056edd65be9c857ab542f233790362bd537",
+      "constants": {
+        "RevertedMaxHp": "9",
+        "VanillaMaxHp": "5"
+      },
+      "switchBodies": {}
+    },
+    "null-revert": {
+      "sha": "bec0d3a54ae973c6a72073a81d19f99c7776ddbf",
+      "constants": {
+        "BaseWeak": "2",
+        "UpgradedWeak": "3"
+      },
+      "switchBodies": {}
+    },
+    "synchronize-revert": {
+      "sha": "75758b67ee999313a693bde65d3ee8a778a84647",
+      "constants": {},
+      "switchBodies": {
+        "FocusPerOrb": "version switch { SynchronizeCallbackVersion.V0_104 => 2m, SynchronizeCallbackVersion.Vanilla => upgraded ? 2m : 1m, _ => upgraded ? 3m : 2m, }"
+      }
+    },
+    "fool-revert": {
+      "sha": "30be5c43f3cef1e3d15eb23e5672ac4643a50b41",
+      "constants": {
+        "WahBaseDamage": "6",
+        "WahExtraDamage": "4",
+        "WahUpgradedExtraDamage": "6",
+        "RepeatBaseDamage": "15",
+        "RepeatUpgradedDamage": "20",
+        "MelodicBaseDamage": "12",
+        "MelodicUpgradedDamage": "13",
+        "MelodicUpgradedCost": "0"
+      },
+      "switchBodies": {}
+    }
+  },
+  "descriptionsHash": "cfeaaf462e47ea24"
+}
