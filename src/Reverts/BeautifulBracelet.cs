@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Threading.Tasks;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
+using MegaCrit.Sts2.Core.Extensions;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
@@ -35,8 +38,13 @@ internal static class BeautifulBracelet
             ?? throw new TypeLoadException("BeautifulBracelet (RelicModel) was not found in sts2.dll");
 
         MethodInfo afterObtained = TypeLookup.RequireMethod(_braceletType, "AfterObtained");
+
+        // A transpiler replaces the vanilla body without short-circuiting Harmony's
+        // prefix/postfix chain, so StatTheRelics and RelicLedger still see this call.
         harmony.Patch(afterObtained,
-            new HarmonyMethod(typeof(BeautifulBracelet), nameof(AfterObtainedPrefix)));
+            null,
+            null,
+            new HarmonyMethod(typeof(BeautifulBracelet), nameof(AfterObtainedTranspiler)));
     }
 
     private static bool IsBracelet(RelicModel relic)
@@ -44,16 +52,49 @@ internal static class BeautifulBracelet
         return _braceletType != null && _braceletType.IsInstanceOfType(relic);
     }
 
-    private static bool AfterObtainedPrefix(object __instance, ref Task __result)
+    private static IEnumerable<CodeInstruction> AfterObtainedTranspiler(IEnumerable<CodeInstruction> _)
     {
-        if (!Config.IsEnabled(RevertIds.BeautifulBracelet) ||
-            __instance is not RelicModel relic || !IsBracelet(relic))
-        {
-            return true;
-        }
+        yield return new CodeInstruction(OpCodes.Ldarg_0);
+        yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(BeautifulBracelet), nameof(DispatchAfterObtained)));
+        yield return new CodeInstruction(OpCodes.Ret);
+    }
 
-        __result = ChooseAndEnchant(relic);
-        return false;
+    private static Task DispatchAfterObtained(RelicModel relic)
+    {
+        return Config.IsEnabled(RevertIds.BeautifulBracelet)
+            ? ChooseAndEnchant(relic)
+            : RunVanillaAfterObtained(relic);
+    }
+
+    /// <summary>Vanilla behaviour used when the revert toggle is switched off.</summary>
+    private static Task RunVanillaAfterObtained(RelicModel relic)
+    {
+        try
+        {
+            EnchantmentModel swift = ModelDb.Enchantment<Swift>();
+            int count = GetVarInt(relic, "Cards", CardCount);
+            int amount = GetVarInt(relic, "Swift", SwiftAmount);
+
+            List<CardModel> candidates = PileType.Deck.GetPile(relic.Owner).Cards
+                .Where(c => swift.CanEnchant(c))
+                .TakeRandom(count, relic.Owner.PlayerRng.NonCombatGeneration)
+                .ToList();
+
+            foreach (CardModel card in candidates)
+            {
+                CardCmd.Enchant<Swift>(card, amount);
+                NCardEnchantVfx? vfx = NCardEnchantVfx.Create(card);
+                if (vfx != null)
+                {
+                    NRun.Instance?.GlobalUi.CardPreviewContainer.AddChildSafely(vfx);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"[CustomBalance] Beautiful Bracelet vanilla fallback failed: {ex.GetType().Name}: {ex.Message}\n{ex.StackTrace}", 2);
+        }
+        return Task.CompletedTask;
     }
 
     private static async Task ChooseAndEnchant(RelicModel relic)

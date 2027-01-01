@@ -58,7 +58,7 @@ Stored as a BaseLib-compatible `Dictionary<string, string>` JSON object so the i
 
 ## Why in-place patches?
 
-Every revert modifies the existing vanilla `CardModel` / `RelicModel` via Harmony, dynamic variables, and keyword sources. No duplicate cards are added and no vanilla content is disabled, so saves, compendium, statistics and achievement tracking stay intact. Reverted text in all **17 game languages** is embedded in `src/Descriptions.g.cs` and applied by a toggle-aware `LocTable.GetRawText` prefix patch; turning a switch off instantly restores vanilla text without needing a localization PCK.
+Every revert modifies the existing vanilla `CardModel` / `RelicModel` via Harmony, dynamic variables, and keyword sources. No duplicate cards are added and no vanilla content is disabled, so saves, compendium, statistics and achievement tracking stay intact. Reverted text in all **17 game languages** is embedded in `src/Descriptions.g.cs` and applied by a toggle-aware `LocTable.GetRawText` postfix patch (never skipping other mods' prefixes); turning a switch off instantly restores vanilla text without needing a localization PCK.
 
 ---
 
@@ -70,7 +70,7 @@ Every revert modifies the existing vanilla `CardModel` / `RelicModel` via Harmon
    <Slay the Spire 2>/mods/CustomBalance/
    ```
 
-It works both with and without Custom Card Balance; no required Workshop dependency is declared.
+It works both with and without Custom Card Balance; no required Workshop dependency is declared. Harmony patch chains and in-place dynamic variables are preserved so relic stat/tracking mods (StatTheRelics, RelicLedger, RelicTracker, RelicCues, RandomForeseer) observe the reverted values without losing their own hooks.
 
 ---
 

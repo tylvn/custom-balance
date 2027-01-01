@@ -47,7 +47,7 @@ public static class ModEntry
 
         Install("LocalizationGuard", () => harmony.Patch(
             AccessTools.Method(typeof(LocTable), nameof(LocTable.GetRawText)),
-            new HarmonyMethod(typeof(LocalizationGuard), nameof(LocalizationGuard.Prefix))));
+            postfix: new HarmonyMethod(typeof(LocalizationGuard), nameof(LocalizationGuard.Postfix))));
 
         Install("BeautifulBracelet", () => BeautifulBracelet.Install(harmony));
         Install("SignetRing", () => SignetRing.Install(harmony));

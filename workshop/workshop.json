@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "1.0.4: Fixed Repeat Shot upgraded damage becoming 15 (18) after toggling the revert off, and restored green upgrade highlights on upgraded damage/cost for Repeat Shot and Melodic Shot in both toggle states.",
+  "changeNote": "1.0.5: Compatibility fixes for relic stat/tracking mods (StatTheRelics, RelicLedger, RelicTracker) - Beautiful Bracelet, Regalite and Synchronize now preserve other mods' Harmony prefix/postfix chains and live dynamic-variable values; localization uses a non-blocking postfix.",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []

@@ -58,7 +58,7 @@
 
 ## 为什么采用原版就地 Patch？
 
-所有回调均通过 Harmony 修改原版 `CardModel` / `RelicModel`、动态变量与关键词来源，不新增重复卡牌、不禁用原版内容，因此存档、图鉴、统计与成就记录保持完好。全部 **17 种游戏语言**的回调文本内嵌于 `src/Descriptions.g.cs`，由可开关的 `LocTable.GetRawText` 前缀 Patch 提供；关闭开关后立即回退到原版文本，无需额外语言包 PCK。
+所有回调均通过 Harmony 修改原版 `CardModel` / `RelicModel`、动态变量与关键词来源，不新增重复卡牌、不禁用原版内容，因此存档、图鉴、统计与成就记录保持完好。全部 **17 种游戏语言**的回调文本内嵌于 `src/Descriptions.g.cs`，由可开关的 `LocTable.GetRawText` 后缀 Patch 提供（不跳过其它模组的前缀）；关闭开关后立即回退到原版文本，无需额外语言包 PCK。
 
 ---
 
@@ -70,7 +70,7 @@
    <Slay the Spire 2>/mods/CustomBalance/
    ```
 
-无论是否安装「自定义卡牌平衡」均可运行，不声明强制创意工坊依赖。
+无论是否安装「自定义卡牌平衡」均可运行，不声明强制创意工坊依赖。本模组保留 Harmony 的 Patch 链与原地动态变量，因此 StatTheRelics、RelicLedger、RelicTracker、RelicCues、RandomForeseer 等遗物统计 / 预测模组可正常读取回调后的数值与钩子。
 
 ---
 

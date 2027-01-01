@@ -82,6 +82,11 @@ internal static class Synchronize
         Enforce(__instance, __result);
     }
 
+    /// <summary>
+    /// Runs last so observation prefixes from other mods execute before V0_104 skips
+    /// the vanilla OnUpgrade body.
+    /// </summary>
+    [HarmonyPriority(Priority.Last)]
     public static bool OnUpgradePrefix(CardModel? __instance)
     {
         if (!Config.IsEnabled(RevertIds.Synchronize) || !IsSynchronizeCard(__instance))

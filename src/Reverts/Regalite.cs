@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Threading.Tasks;
 using HarmonyLib;
-using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
@@ -21,6 +19,7 @@ internal static class Regalite
 {
     public const decimal BlockAmount = 2m;
     private static Type? _regaliteType;
+    private static FieldInfo? _usedThisTurnField;
 
     public static void Install(Harmony harmony)
     {
@@ -28,10 +27,15 @@ internal static class Regalite
             "MegaCrit.Sts2.Core.Models.Relics.Regalite", "Regalite")
             ?? throw new TypeLoadException("Regalite (RelicModel) was not found in sts2.dll");
 
+        _usedThisTurnField = _regaliteType.GetField("_usedThisTurn", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        // Keep the vanilla body running so postfixes from StatTheRelics, RelicTracker and
+        // RelicLedger are not skipped; only neutralise the per-turn guard around it.
         harmony.Patch(TypeLookup.RequireMethod(_regaliteType, "AfterCardGeneratedForCombat"),
-            prefix: new HarmonyMethod(typeof(Regalite), nameof(AfterCardGeneratedForCombatPrefix)));
+            prefix: new HarmonyMethod(typeof(Regalite), nameof(AfterCardGeneratedForCombatPrefix)),
+            postfix: new HarmonyMethod(typeof(Regalite), nameof(AfterCardGeneratedForCombatPostfix)));
         harmony.Patch(TypeLookup.RequireGetter(_regaliteType, "CanonicalVars"),
-            prefix: new HarmonyMethod(typeof(Regalite), nameof(CanonicalVarsPrefix)));
+            postfix: new HarmonyMethod(typeof(Regalite), nameof(CanonicalVarsPostfix)));
         harmony.Patch(TypeLookup.RequireGetter(typeof(RelicModel), "DynamicVars"),
             postfix: new HarmonyMethod(typeof(Regalite), nameof(DynamicVarsPostfix)));
     }
@@ -41,62 +45,55 @@ internal static class Regalite
         return _regaliteType != null && _regaliteType.IsInstanceOfType(relic);
     }
 
-    private static bool AfterCardGeneratedForCombatPrefix(object __instance, Player? creator, ref Task __result)
+    /// <summary>
+    /// Clears the vanilla "used this turn" flag right before the original method runs so
+    /// the 2-Block trigger fires on every player-created card while leaving the vanilla
+    /// method and other mods' postfixes intact.
+    /// </summary>
+    private static bool AfterCardGeneratedForCombatPrefix(object __instance, Player? creator)
     {
-        if (!Config.IsEnabled(RevertIds.Regalite) ||
-            __instance is not RelicModel relic || !IsRegalite(relic))
+        if (Config.IsEnabled(RevertIds.Regalite) &&
+            __instance is RelicModel relic && IsRegalite(relic) &&
+            creator != null && creator == relic.Owner)
         {
-            return true;
+            SetUsedThisTurn(relic, false);
         }
-
-        if (creator == null || creator != relic.Owner)
-        {
-            __result = Task.CompletedTask;
-            return false;
-        }
-
-        __result = GainBlockForGeneratedCard(relic);
-        return false;
+        return true;
     }
 
-    private static async Task GainBlockForGeneratedCard(RelicModel relic)
+    /// <summary>
+    /// Leaves _usedThisTurn false after vanilla sets it true so readiness/prediction mods
+    /// (RelicCues, RandomForeseer) stay aligned with the per-card behaviour.
+    /// </summary>
+    private static void AfterCardGeneratedForCombatPostfix(object __instance)
     {
-        try
+        if (Config.IsEnabled(RevertIds.Regalite) &&
+            __instance is RelicModel relic && IsRegalite(relic))
         {
-            relic.Flash();
-            await CreatureCmd.GainBlock(relic.Owner.Creature, GetBlockVar(relic), null, fast: true);
-        }
-        catch (Exception ex)
-        {
-            Log.Error($"[CustomBalance] Regalite failed to grant Block: {ex.GetType().Name}: {ex.Message}\n{ex.StackTrace}", 2);
+            SetUsedThisTurn(relic, false);
         }
     }
 
-    private static BlockVar GetBlockVar(RelicModel relic)
+    private static void SetUsedThisTurn(RelicModel relic, bool value)
     {
         try
         {
-            if (relic.DynamicVars.TryGetValue(BlockVar.defaultName, out DynamicVar? var) &&
-                var is BlockVar blockVar && blockVar.BaseValue > 0m)
-            {
-                return blockVar;
-            }
+            _usedThisTurnField ??= _regaliteType?.GetField("_usedThisTurn", BindingFlags.Instance | BindingFlags.NonPublic);
+            _usedThisTurnField?.SetValue(relic, value);
         }
         catch (Exception ex)
         {
-            Log.Warn($"[CustomBalance] Could not read Regalite 'Block' var: {ex.Message}; using {BlockAmount}.", 2);
+            Log.Warn($"[CustomBalance] Could not update Regalite._usedThisTurn: {ex.GetType().Name}: {ex.Message}", 2);
         }
-        return new BlockVar(BlockAmount, ValueProp.Unpowered);
     }
 
-    private static bool CanonicalVarsPrefix(ref IEnumerable<DynamicVar> __result)
+    private static void CanonicalVarsPostfix(ref IEnumerable<DynamicVar> __result)
     {
         if (!Config.IsEnabled(RevertIds.Regalite))
         {
-            return true;
+            return;
         }
         __result = new DynamicVar[] { new BlockVar(BlockAmount, ValueProp.Unpowered) };
-        return false;
     }
 
     private static void DynamicVarsPostfix(object __instance, DynamicVarSet __result)

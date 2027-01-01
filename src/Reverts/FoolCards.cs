@@ -194,7 +194,7 @@ internal static class FoolCards
 
     public static void WahExtraHoverTipsPostfix(CardModel? __instance, ref IEnumerable<IHoverTip>? __result)
     {
-        if (!Config.IsEnabled(RevertIds.WahSymphony) || !IsWah(__instance!) || __result == null) return;
+        if (!Config.IsEnabled(RevertIds.WahSymphony) || __instance == null || !IsWah(__instance) || __result == null) return;
         try
         {
             List<IHoverTip> tips = __result.ToList();
