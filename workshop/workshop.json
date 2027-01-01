@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "1.0.8: Fixed config hot-reload: an integer overflow in the 250 ms reload throttle prevented external edits to CustomBalance.cfg from ever being picked up, so toggles appeared stuck on after being disabled. All 10 reverts now restore vanilla values immediately on both UI toggles and config-file changes.",
+  "changeNote": "1.0.9: Fixed Null (空值) upgraded Weak stacking to 4 instead of the intended 3. An upgrade window now suppresses the DynamicVars getter guard while vanilla OnUpgrade applies its +1, matching FoolCards and Synchronize; base 2 / upgraded 3 is preserved with green upgrade highlight.",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []
