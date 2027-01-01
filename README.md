@@ -132,6 +132,7 @@ src/
   RevertIds.cs                      # toggle keys, UI metadata, Synchronize versions
   Descriptions.g.cs                 # auto-generated 17-language reverted text
   LocalizationGuard.cs              # toggle-aware LocTable.GetRawText patch
+  MelodyTokenBridge.cs              # Fool Melody Replacer localization compatibility
   Reverts/                          # 8 upstream revert implementations
   UI/                               # shared panel, CCB tab bridge, standalone bridge
 tools/

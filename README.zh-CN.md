@@ -132,6 +132,7 @@ src/
   RevertIds.cs                      # 开关键、面板文案、同步版本枚举
   Descriptions.g.cs                 # 自动生成的 17 语言回调文本
   LocalizationGuard.cs              # 可开关的 LocTable.GetRawText Patch
+  MelodyTokenBridge.cs              # 与 Fool Melody Replacer 的本地化兼容桥接
   Reverts/                          # 8 个上游回调实现
   UI/                               # 共享面板、CCB 页签桥接、独立入口
 tools/

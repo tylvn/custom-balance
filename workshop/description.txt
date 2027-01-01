@@ -29,6 +29,7 @@ When Custom Card Balance is not installed, the identical panel is available stan
 - All 17 game languages supported via toggle-aware dynamic description overrides; switching a toggle off instantly restores vanilla text.
 - No hard framework requirement; no PCK; no runtime code generation or dynamic DLL loading.
 - Compatible with StatTheRelics, RelicLedger, RelicTracker and similar stat mods.
+- Compatible with Fool Melody Replacer (workshop 3839332861): with the Wah Symphony revert enabled, the description emits FMR's melody tokens so its melody colors/icons keep working.
 
 [b]Install & settings[/b]
 
@@ -71,6 +72,7 @@ Subscribe via Steam Workshop, or copy [b]CustomBalance.dll[/b] and [b]CustomBala
 - 支持全部 17 种游戏语言，采用可开关的动态描述覆盖；关闭开关后立即回退原版文本。
 - 无强制前置框架、不含 PCK；不使用运行时代码生成或动态 DLL 加载。
 - 与 StatTheRelics、RelicLedger、RelicTracker 等统计类模组兼容。
+- 与「Fool Melody Replacer」（创意工坊 3839332861）兼容：开启「哇 交响乐」回调时仍会输出其旋律标记，因此旋律配色与图标照常生效。
 
 [b]安装与设置[/b]
 

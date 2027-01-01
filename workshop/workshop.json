@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "1.0.5: Compatibility fixes for relic stat/tracking mods (StatTheRelics, RelicLedger, RelicTracker) - Beautiful Bracelet, Regalite and Synchronize now preserve other mods' Harmony prefix/postfix chains and live dynamic-variable values; localization uses a non-blocking postfix.",
+  "changeNote": "1.0.6: Fixed Wah Symphony revert overriding Fool Melody Replacer (workshop 3839332861). The reverted 17-language description now emits FMR's melody SmartFormat tokens when FMR is active, so melody colors/icons work with the callback enabled.",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []

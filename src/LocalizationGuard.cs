@@ -11,6 +11,9 @@ namespace CustomBalance;
 /// Implemented as a postfix rather than a bool prefix so other mods' LocTable.GetRawText
 /// prefixes are never skipped; with Priority.Last it also applies after other mods' text
 /// rewrites for the keys this mod owns.
+///
+/// For WAH_SYMPHONY.description, when Fool Melody Replacer is active the reverted text
+/// is emitted with FMR's melody SmartFormat tokens so its colored/icon display still works.
 /// </summary>
 [HarmonyPatch(typeof(LocTable), nameof(LocTable.GetRawText))]
 internal static class LocalizationGuard
@@ -28,7 +31,9 @@ internal static class LocalizationGuard
         LocManager? manager = LocManager.Instance;
         if (Descriptions.TryGet(manager?.Language, key, out string text))
         {
-            __result = text;
+            __result = key == "WAH_SYMPHONY.description"
+                ? MelodyTokenBridge.Tokenize(text, manager?.Language)
+                : text;
         }
     }
 
