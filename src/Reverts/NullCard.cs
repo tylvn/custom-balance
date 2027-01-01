@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
@@ -11,13 +12,17 @@ namespace CustomBalance.Reverts;
 
 /// <summary>
 /// Null (空值): apply 2 Weak (3 upgraded) instead of 1 (2 upgraded), in place on the
-/// vanilla card with five guard layers.
+/// vanilla card with five guard layers. All guards are symmetric so disabling the revert
+/// immediately restores vanilla values even on already-cached DynamicVar instances.
 /// </summary>
 internal static class NullCard
 {
     public const decimal BaseWeak = 2m;
     public const decimal UpgradedWeak = 3m;
+    private const decimal VanillaBaseWeak = 1m;
+    private const decimal VanillaUpgradedWeak = 2m;
     private const string WeakVarName = "WeakPower";
+    private static readonly decimal[] KnownWeakValues = { 1m, 2m, 3m };
     private static Type? _nullType;
 
     public static void Install(Harmony harmony)
@@ -44,23 +49,23 @@ internal static class NullCard
 
     public static void CanonicalVarsPostfix(IEnumerable<DynamicVar>? __result)
     {
-        if (!Config.IsEnabled(RevertIds.Null) || __result == null)
-        {
-            return;
-        }
+        if (__result == null) return;
         foreach (DynamicVar? var in __result)
         {
-            if (var != null && IsWeakVar(var) && var.BaseValue != BaseWeak)
+            if (var != null && IsWeakVar(var))
             {
-                var.BaseValue = BaseWeak;
+                decimal expected = Config.IsEnabled(RevertIds.Null) ? BaseWeak : VanillaBaseWeak;
+                if (KnownWeakValues.Contains(var.BaseValue) && var.BaseValue != expected)
+                {
+                    var.BaseValue = expected;
+                }
             }
         }
     }
 
     public static void DynamicVarsPostfix(CardModel? __instance, DynamicVarSet? __result)
     {
-        if (!Config.IsEnabled(RevertIds.Null) ||
-            __instance == null || __result == null || !IsNull(__instance))
+        if (__instance == null || __result == null || !IsNull(__instance))
         {
             return;
         }
@@ -69,28 +74,19 @@ internal static class NullCard
 
     public static void OnUpgradePostfix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.Null) || __instance == null || !IsNull(__instance))
-        {
-            return;
-        }
-        EnforceWeak(__instance.DynamicVars, UpgradedWeak);
+        if (__instance == null || !IsNull(__instance)) return;
+        EnforceWeak(__instance.DynamicVars, ExpectedWeak(__instance));
     }
 
     public static void UpgradeInternalPostfix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.Null) || __instance == null || !IsNull(__instance))
-        {
-            return;
-        }
+        if (__instance == null || !IsNull(__instance)) return;
         EnforceWeak(__instance.DynamicVars, ExpectedWeak(__instance));
     }
 
     public static void OnPlayPrefix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.Null) || __instance == null || !IsNull(__instance))
-        {
-            return;
-        }
+        if (__instance == null || !IsNull(__instance)) return;
         EnforceWeak(__instance.DynamicVars, ExpectedWeak(__instance));
     }
 
@@ -101,7 +97,12 @@ internal static class NullCard
 
     private static decimal ExpectedWeak(CardModel card)
     {
-        return card.CurrentUpgradeLevel > 0 ? UpgradedWeak : BaseWeak;
+        bool upgraded = card.CurrentUpgradeLevel > 0;
+        if (Config.IsEnabled(RevertIds.Null))
+        {
+            return upgraded ? UpgradedWeak : BaseWeak;
+        }
+        return upgraded ? VanillaUpgradedWeak : VanillaBaseWeak;
     }
 
     private static void EnforceWeak(DynamicVarSet vars, decimal target)
@@ -118,7 +119,8 @@ internal static class NullCard
             }
         }
 
-        if (weak != null && weak.BaseValue != target)
+        // BaseValue setter preserves WasJustUpgraded (green upgrade highlight).
+        if (weak != null && KnownWeakValues.Contains(weak.BaseValue) && weak.BaseValue != target)
         {
             weak.BaseValue = target;
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
@@ -7,7 +8,6 @@ using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Relics;
-using MegaCrit.Sts2.Core.ValueProps;
 
 namespace CustomBalance.Reverts;
 
@@ -18,6 +18,8 @@ namespace CustomBalance.Reverts;
 internal static class Regalite
 {
     public const decimal BlockAmount = 2m;
+    private const decimal VanillaBlockAmount = 4m;
+    private static readonly decimal[] KnownBlockValues = { 2m, 4m };
     private static Type? _regaliteType;
     private static FieldInfo? _usedThisTurnField;
 
@@ -89,25 +91,27 @@ internal static class Regalite
 
     private static void CanonicalVarsPostfix(ref IEnumerable<DynamicVar> __result)
     {
-        if (!Config.IsEnabled(RevertIds.Regalite))
+        if (__result == null) return;
+        decimal expected = Config.IsEnabled(RevertIds.Regalite) ? BlockAmount : VanillaBlockAmount;
+        foreach (DynamicVar? var in __result)
         {
-            return;
+            if (var != null && var.Name == BlockVar.defaultName &&
+                KnownBlockValues.Contains(var.BaseValue) && var.BaseValue != expected)
+            {
+                var.BaseValue = expected;
+            }
         }
-        __result = new DynamicVar[] { new BlockVar(BlockAmount, ValueProp.Unpowered) };
     }
 
     private static void DynamicVarsPostfix(object __instance, DynamicVarSet __result)
     {
-        if (!Config.IsEnabled(RevertIds.Regalite) ||
-            __instance is not RelicModel relic || !IsRegalite(relic))
-        {
-            return;
-        }
+        if (__instance is not RelicModel relic || !IsRegalite(relic)) return;
 
+        decimal expected = Config.IsEnabled(RevertIds.Regalite) ? BlockAmount : VanillaBlockAmount;
         if (__result.TryGetValue(BlockVar.defaultName, out DynamicVar? var) &&
-            var != null && var.BaseValue != BlockAmount)
+            var != null && KnownBlockValues.Contains(var.BaseValue) && var.BaseValue != expected)
         {
-            var.BaseValue = BlockAmount;
+            var.BaseValue = expected;
         }
     }
 }

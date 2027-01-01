@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Logging;
@@ -15,6 +16,8 @@ namespace CustomBalance.Reverts;
 internal static class BrilliantScarf
 {
     public const int RevertedCardCount = 5;
+    private const int VanillaCardCount = 6;
+    private static readonly decimal[] KnownCardCounts = { 5m, 6m };
     private static Type? _scarfType;
 
     public static void Install(Harmony harmony)
@@ -36,16 +39,16 @@ internal static class BrilliantScarf
 
     public static void CanonicalVarsPostfix(IEnumerable<DynamicVar>? __result)
     {
-        if (!Config.IsEnabled(RevertIds.BrilliantScarf) || __result == null)
-        {
-            return;
-        }
+        if (__result == null) return;
 
+        decimal expected = Config.IsEnabled(RevertIds.BrilliantScarf)
+            ? RevertedCardCount : VanillaCardCount;
         foreach (DynamicVar variable in __result)
         {
-            if (variable != null && variable.Name == CardsVar.defaultName && variable.BaseValue != RevertedCardCount)
+            if (variable != null && variable.Name == CardsVar.defaultName &&
+                KnownCardCounts.Contains(variable.BaseValue) && variable.BaseValue != expected)
             {
-                variable.BaseValue = RevertedCardCount;
+                variable.BaseValue = expected;
                 return;
             }
         }
@@ -53,17 +56,18 @@ internal static class BrilliantScarf
 
     public static void DynamicVarsPostfix(RelicModel? __instance, DynamicVarSet? __result)
     {
-        if (!Config.IsEnabled(RevertIds.BrilliantScarf) ||
-            __instance == null || __result == null || !IsBrilliantScarf(__instance))
-        {
-            return;
-        }
+        if (__instance == null || __result == null || !IsBrilliantScarf(__instance)) return;
 
+        decimal expected = Config.IsEnabled(RevertIds.BrilliantScarf)
+            ? RevertedCardCount : VanillaCardCount;
         if (__result.TryGetValue(CardsVar.defaultName, out DynamicVar? variable) &&
-            variable != null && variable.BaseValue != RevertedCardCount)
+            variable != null && KnownCardCounts.Contains(variable.BaseValue) && variable.BaseValue != expected)
         {
-            variable.BaseValue = RevertedCardCount;
-            Log.Warn($"[CustomBalance] Self-heal: BrilliantScarf Cards var restored to {RevertedCardCount}.", 2);
+            variable.BaseValue = expected;
+            if (Config.IsEnabled(RevertIds.BrilliantScarf))
+            {
+                Log.Warn($"[CustomBalance] Self-heal: BrilliantScarf Cards var restored to {RevertedCardCount}.", 2);
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -17,11 +18,15 @@ namespace CustomBalance.Reverts;
 internal static class Synchronize
 {
     private const string CalculationExtraKey = "CalculationExtra";
+    private static readonly decimal[] KnownFocusValues = { 1m, 2m, 3m };
+    private static readonly FieldInfo? LocalKeywordsField = typeof(CardModel)
+        .GetField("_keywords", BindingFlags.Instance | BindingFlags.NonPublic);
 
     [ThreadStatic]
     private static bool _inOnUpgrade;
 
     private static Type? _synchronizeType;
+    private static bool _v0104Injected;
 
     public static void Install(Harmony harmony)
     {
@@ -58,14 +63,14 @@ internal static class Synchronize
 
     public static void CanonicalVarsPostfix(IEnumerable<DynamicVar>? __result)
     {
-        if (!Config.IsEnabled(RevertIds.Synchronize) || __result == null)
-        {
-            return;
-        }
-        decimal expected = BaseFocusPerOrb(Config.SynchronizeVersion);
+        if (__result == null) return;
+        decimal expected = Config.IsEnabled(RevertIds.Synchronize)
+            ? BaseFocusPerOrb(Config.SynchronizeVersion)
+            : BaseFocusPerOrb(SynchronizeCallbackVersion.Vanilla);
         foreach (DynamicVar var in __result)
         {
-            if (var != null && (var is CalculationExtraVar || var.Name == CalculationExtraKey))
+            if (var != null && (var is CalculationExtraVar || var.Name == CalculationExtraKey) &&
+                KnownFocusValues.Contains(var.BaseValue))
             {
                 SetBasePreservingModifiers(var, expected);
             }
@@ -74,8 +79,7 @@ internal static class Synchronize
 
     public static void DynamicVarsPostfix(CardModel? __instance, DynamicVarSet? __result)
     {
-        if (!Config.IsEnabled(RevertIds.Synchronize) ||
-            __instance == null || __result == null || !IsSynchronizeCard(__instance) || _inOnUpgrade)
+        if (__instance == null || __result == null || !IsSynchronizeCard(__instance) || _inOnUpgrade)
         {
             return;
         }
@@ -116,67 +120,74 @@ internal static class Synchronize
     public static void OnUpgradePostfix(CardModel? __instance)
     {
         _inOnUpgrade = false;
-        if (!Config.IsEnabled(RevertIds.Synchronize) || !IsSynchronizeCard(__instance))
-        {
-            return;
-        }
+        if (!IsSynchronizeCard(__instance)) return;
         Enforce(__instance!, __instance!.DynamicVars);
     }
 
     public static void UpgradeInternalPostfix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.Synchronize) || !IsSynchronizeCard(__instance))
-        {
-            return;
-        }
+        if (!IsSynchronizeCard(__instance)) return;
         Enforce(__instance!, __instance!.DynamicVars);
     }
 
     public static void OnPlayPrefix(CardModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.Synchronize) || !IsSynchronizeCard(__instance))
-        {
-            return;
-        }
+        if (!IsSynchronizeCard(__instance)) return;
         Enforce(__instance!, __instance!.DynamicVars);
     }
 
     public static void CanonicalKeywordsPostfix(CardModel? __instance, ref IEnumerable<CardKeyword>? __result)
     {
-        if (!Config.IsEnabled(RevertIds.Synchronize) ||
-            !IsSynchronizeCard(__instance) ||
-            Config.SynchronizeVersion != SynchronizeCallbackVersion.V0_104 ||
-            __result == null)
-        {
-            return;
-        }
+        if (!IsSynchronizeCard(__instance) || __result == null) return;
 
-        List<CardKeyword> keywords = new List<CardKeyword>(__result);
-        if (!keywords.Contains(CardKeyword.Exhaust))
+        bool inject = Config.IsEnabled(RevertIds.Synchronize) &&
+                      Config.SynchronizeVersion == SynchronizeCallbackVersion.V0_104;
+        if (inject)
         {
-            keywords.Add(CardKeyword.Exhaust);
+            _v0104Injected = true;
+            List<CardKeyword> keywords = new List<CardKeyword>(__result);
+            if (!keywords.Contains(CardKeyword.Exhaust))
+            {
+                keywords.Add(CardKeyword.Exhaust);
+            }
+            __result = keywords;
         }
-        __result = keywords;
+        else if (_v0104Injected)
+        {
+            // Canonical LocalKeywords caches the CanonicalVars result on first access, so a
+            // toggle flip must clear that cache to drop the V0_104-injected Exhaust keyword.
+            if (__instance != null && !__instance.IsMutable)
+            {
+                LocalKeywordsField?.SetValue(__instance, null);
+            }
+            __result = new List<CardKeyword>(__result).Where(k => k != CardKeyword.Exhaust);
+        }
     }
 
     public static void GetKeywordsWithSourcesPostfix(CardModel? __instance, KeywordSources sources,
         ref IReadOnlySet<CardKeyword>? __result)
     {
-        if (!Config.IsEnabled(RevertIds.Synchronize) ||
-            !IsSynchronizeCard(__instance) ||
-            Config.SynchronizeVersion != SynchronizeCallbackVersion.V0_104 ||
-            __result == null)
+        if (!IsSynchronizeCard(__instance) || __result == null || !sources.HasFlag(KeywordSources.Local))
         {
             return;
         }
 
-        if (!sources.HasFlag(KeywordSources.Local) || __instance!.CurrentUpgradeLevel > 0 ||
-            __result.Contains(CardKeyword.Exhaust))
+        bool inject = Config.IsEnabled(RevertIds.Synchronize) &&
+                      Config.SynchronizeVersion == SynchronizeCallbackVersion.V0_104;
+        if (inject)
         {
-            return;
+            if (__instance!.CurrentUpgradeLevel > 0 || __result.Contains(CardKeyword.Exhaust))
+            {
+                return;
+            }
+            __result = new HashSet<CardKeyword>(__result) { CardKeyword.Exhaust };
         }
-
-        __result = new HashSet<CardKeyword>(__result) { CardKeyword.Exhaust };
+        else if (_v0104Injected && __result.Contains(CardKeyword.Exhaust))
+        {
+            HashSet<CardKeyword> keywords = new HashSet<CardKeyword>(__result);
+            keywords.Remove(CardKeyword.Exhaust);
+            __result = keywords;
+        }
     }
 
     private static bool Enforce(CardModel card, DynamicVarSet vars)
@@ -185,8 +196,11 @@ internal static class Synchronize
         {
             return false;
         }
-        decimal expected = FocusPerOrb(card.CurrentUpgradeLevel > 0, Config.SynchronizeVersion);
-        if (var.BaseValue == expected)
+        SynchronizeCallbackVersion version = Config.IsEnabled(RevertIds.Synchronize)
+            ? Config.SynchronizeVersion
+            : SynchronizeCallbackVersion.Vanilla;
+        decimal expected = FocusPerOrb(card.CurrentUpgradeLevel > 0, version);
+        if (var.BaseValue == expected || !KnownFocusValues.Contains(var.BaseValue))
         {
             return false;
         }

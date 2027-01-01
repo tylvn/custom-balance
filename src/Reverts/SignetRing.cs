@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
@@ -16,7 +17,9 @@ namespace CustomBalance.Reverts;
 internal static class SignetRing
 {
     public const int RevertedGold = 999;
+    private const int VanillaGold = 888;
     public const string GoldVarName = "Gold";
+    private static readonly decimal[] KnownGoldValues = { 888m, 999m };
     private static Type? _signetRingType;
 
     public static void Install(Harmony harmony)
@@ -40,45 +43,38 @@ internal static class SignetRing
 
     public static void CanonicalVarsPostfix(IEnumerable<DynamicVar>? __result)
     {
-        if (!Config.IsEnabled(RevertIds.SignetRing) || __result == null)
-        {
-            return;
-        }
+        if (__result == null) return;
 
+        decimal expected = Config.IsEnabled(RevertIds.SignetRing) ? RevertedGold : VanillaGold;
         foreach (DynamicVar variable in __result)
         {
-            if (variable != null && variable.Name == GoldVarName && variable.BaseValue != RevertedGold)
+            if (variable != null && variable.Name == GoldVarName &&
+                KnownGoldValues.Contains(variable.BaseValue) && variable.BaseValue != expected)
             {
-                variable.BaseValue = RevertedGold;
+                variable.BaseValue = expected;
             }
         }
     }
 
     public static void DynamicVarsPostfix(RelicModel? __instance, DynamicVarSet? __result)
     {
-        if (!Config.IsEnabled(RevertIds.SignetRing) ||
-            __instance == null || __result == null || !IsSignetRing(__instance))
-        {
-            return;
-        }
+        if (__instance == null || __result == null || !IsSignetRing(__instance)) return;
         EnforceGoldVar(__result);
     }
 
     public static void AfterObtainedPrefix(RelicModel? __instance)
     {
-        if (!Config.IsEnabled(RevertIds.SignetRing) || __instance == null || !IsSignetRing(__instance))
-        {
-            return;
-        }
+        if (__instance == null || !IsSignetRing(__instance)) return;
         EnforceGoldVar(__instance.DynamicVars);
     }
 
     private static void EnforceGoldVar(DynamicVarSet vars)
     {
+        decimal expected = Config.IsEnabled(RevertIds.SignetRing) ? RevertedGold : VanillaGold;
         if (vars.TryGetValue(GoldVarName, out DynamicVar? variable) &&
-            variable != null && variable.BaseValue != RevertedGold)
+            variable != null && KnownGoldValues.Contains(variable.BaseValue) && variable.BaseValue != expected)
         {
-            variable.BaseValue = RevertedGold;
+            variable.BaseValue = expected;
         }
     }
 }

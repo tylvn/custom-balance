@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "1.0.6: Fixed Wah Symphony revert overriding Fool Melody Replacer (workshop 3839332861). The reverted 17-language description now emits FMR's melody SmartFormat tokens when FMR is active, so melody colors/icons work with the callback enabled.",
+  "changeNote": "1.0.7: Fixed toggles not restoring vanilla values after being switched off (Null, Synchronize, Regalite, SignetRing, BrilliantScarf). DynamicVar overrides and Synchronize's V0_104 Exhaust keyword are now symmetric and self-heal cached canonical/card state immediately.",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []
