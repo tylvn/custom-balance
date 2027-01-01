@@ -1,7 +1,7 @@
 {
   "title": "Custom Balance: Revert Collection (自定义平衡回调合集)",
   "visibility": "public",
-  "changeNote": "1.0.7: Fixed toggles not restoring vanilla values after being switched off (Null, Synchronize, Regalite, SignetRing, BrilliantScarf). DynamicVar overrides and Synchronize's V0_104 Exhaust keyword are now symmetric and self-heal cached canonical/card state immediately.",
+  "changeNote": "1.0.8: Fixed config hot-reload: an integer overflow in the 250 ms reload throttle prevented external edits to CustomBalance.cfg from ever being picked up, so toggles appeared stuck on after being disabled. All 10 reverts now restore vanilla values immediately on both UI toggles and config-file changes.",
   "tags": ["Cards", "Relics", "Balance", "QoL", "Simplified Chinese", "English"],
   "dependencies": [],
   "contentDescriptors": []

@@ -25,7 +25,10 @@ public static class Config
     private static readonly Dictionary<string, bool> Values = CreateDefaults();
     private static SynchronizeCallbackVersion _synchronizeVersion = SynchronizeCallbackVersion.V0_110;
     private static DateTime _lastWriteUtc = DateTime.MinValue;
-    private static long _lastCheckMs = long.MinValue;
+    // Sentinel must not be long.MinValue: `now - long.MinValue` overflows to a
+    // negative number in unchecked arithmetic, which permanently short-circuits
+    // ReloadIfChanged() and prevents external config edits from taking effect.
+    private static long _lastCheckMs = -1000L;
 
     public static string ConfigPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -95,7 +98,7 @@ public static class Config
     public static void ReloadIfChanged()
     {
         long now = Watch.ElapsedMilliseconds;
-        if (now - _lastCheckMs < 250L)
+        if (_lastCheckMs >= 0L && now - _lastCheckMs < 250L)
         {
             return;
         }
